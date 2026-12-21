@@ -11,6 +11,6 @@
     "pg": "8.13.1"
   },
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node scripts/local-server.mjs"
   }
 }
