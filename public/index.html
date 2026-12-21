@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ictfromabc — A/L Results Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- ============================================================ -->
+    <!-- LOGIN VIEW (ictfromabc.com/auth/login inspired)               -->
+    <!-- ============================================================ -->
+    <section id="login-view" class="login-view">
+      <canvas id="starfield" class="starfield" aria-hidden="true"></canvas>
+
+      <div class="login-main">
+        <div class="login-hero">
+          <div class="login-brand">ictfromabc</div>
+          <p class="login-tagline-si-strike">ලංකාවේ විශාලතම තොරතුරු තාක්ෂණ පන්තිය</p>
+          <p class="login-tagline-si">
+            ලංකාවේ වැඩිම <strong>A</strong> සහ <strong>B</strong> සාමාර්ථ සහිත<br />
+            තොරතුරු තාක්ෂණ පන්තිය
+          </p>
+          <div class="login-portal-badge">
+            <span class="dot"></span>
+            G.C.E. A/L Results Collection &amp; Verification Portal
+          </div>
+        </div>
+
+        <div class="login-card-wrap">
+          <div class="login-card">
+            <div class="login-tabs" role="tablist" aria-label="Sign in role">
+              <button
+                type="button"
+                id="tab-operator"
+                class="login-tab active"
+                role="tab"
+                aria-selected="true"
+              >
+                Operator Sign-In
+              </button>
+              <button
+                type="button"
+                id="tab-admin"
+                class="login-tab"
+                role="tab"
+                aria-selected="false"
+              >
+                Admin Login
+              </button>
+            </div>
+
+            <h1 id="login-card-title" class="login-card-title">Enter Your Access Code</h1>
+            <p id="login-card-sub" class="login-card-sub">
+              Use the unique code issued by your coordinator to enter A/L marks.
+            </p>
+
+            <form id="login-form" novalidate>
+              <input
+                type="text"
+                id="login-code-input"
+                class="login-input"
+                placeholder="e.g. ABC-1001"
+                autocomplete="off"
+                spellcheck="false"
+                autofocus
+              />
+
+              <label class="login-remember">
+                <input type="checkbox" id="login-remember" checked />
+                <span>Remember this device (30 days)</span>
+              </label>
+
+              <div id="login-error" class="login-error" role="alert" hidden></div>
+
+              <button type="submit" id="login-submit" class="login-btn">
+                Sign In to Portal
+              </button>
+            </form>
+
+            <div class="login-help">
+              <span>Need Help?</span>
+              <strong>Phone: 071 455 5513</strong>
+            </div>
+          </div>
+
+          <div class="login-footer-meta">
+            <div class="login-copyright">&copy;2025 ictfromabc. All rights reserved.</div>
+            <div class="login-demo-hint">
+              Demo: Admin <code>ADMIN-2025</code> &middot; Operators <code>ABC-1001</code>–<code>ABC-1035</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="brand-ribbon" aria-hidden="true">
+        <div class="brand-ribbon-text">
+          <span class="ribbon-black">ict</span><span class="ribbon-white">fromabc</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- AUTHENTICATED APP SHELL                                       -->
+    <!-- ============================================================ -->
+    <div id="app-shell" class="app-shell" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-wordmark">
+            <span class="wm-accent">ict</span>fromabc
+          </div>
+          <span class="topbar-divider"></span>
+          <span id="topbar-subtitle" class="topbar-subtitle">A/L Results Portal</span>
+        </div>
+
+        <div class="topbar-right">
+          <div id="user-pill" class="user-pill">
+            <span class="user-role-dot"></span>
+            <span id="user-label">Operator</span>
+          </div>
+          <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- ================= OPERATOR WORKSPACE ================= -->
+      <main id="operator-view" class="workspace" hidden>
+        <div class="op-controls-card">
+          <div class="op-batch-row">
+            <div class="op-batch-select-wrap">
+              <label for="op-batch-select" class="field-label">Assigned Batch</label>
+              <select id="op-batch-select" class="select-input"></select>
+            </div>
+
+            <div class="op-progress-wrap">
+              <div class="op-progress-meta">
+                <span id="op-progress-label">0 / 0 Completed</span>
+                <span id="op-progress-pct" class="mono">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="op-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="op-mini-stats">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Pending</span>
+                <span id="op-stat-pending" class="mini-stat-val amber mono">0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Done</span>
+                <span id="op-stat-done" class="mini-stat-val green mono">0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">No Result</span>
+                <span id="op-stat-unreach" class="mini-stat-val muted mono">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="op-filter-row">
+            <div class="filter-pills" id="op-status-pills">
+              <button type="button" class="pill active" data-status="">All</button>
+              <button type="button" class="pill" data-status="pending">Pending</button>
+              <button type="button" class="pill" data-status="completed">Completed</button>
+              <button type="button" class="pill" data-status="unreachable">No Result</button>
+              <button type="button" class="pill" data-status="top_rank">Top Rank</button>
+            </div>
+
+            <div class="search-wrap">
+              <input
+                type="search"
+                id="op-search"
+                class="search-input"
+                placeholder="Search visible fields or exam index..."
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table" id="op-table">
+              <thead id="op-thead"></thead>
+              <tbody id="op-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="op-table-footer"></div>
+        </div>
+      </main>
+
+      <!-- ================= ADMIN DASHBOARD ================= -->
+      <div id="admin-view" class="admin-layout" hidden>
+        <aside class="admin-sidebar">
+          <nav class="sidebar-nav" aria-label="Admin sections">
+            <button type="button" class="nav-item active" data-tab="overview">
+              <span class="nav-icon">&#9632;</span>
+              Overview &amp; QA
+            </button>
+            <button type="button" class="nav-item" data-tab="batches">
+              <span class="nav-icon">&#9638;</span>
+              Batches (95)
+            </button>
+            <button type="button" class="nav-item" data-tab="columns">
+              <span class="nav-icon">&#9881;</span>
+              Column Visibility
+            </button>
+            <button type="button" class="nav-item" data-tab="top-rank">
+              <span class="nav-icon">&#9733;</span>
+              TOP RANK
+            </button>
+            <button type="button" class="nav-item" data-tab="operators">
+              <span class="nav-icon">&#9787;</span>
+              Operators &amp; Settings
+            </button>
+          </nav>
+
+          <div class="sidebar-export-box">
+            <div class="sidebar-export-title">Quick Exports</div>
+            <button type="button" id="btn-export-master" class="btn btn-secondary btn-sm btn-block">
+              Export All Results CSV
+            </button>
+            <button type="button" id="btn-export-toprank-side" class="btn btn-ghost btn-sm btn-block">
+              Export TOP RANK CSV
+            </button>
+          </div>
+        </aside>
+
+        <main class="admin-content">
+          <!-- TAB 1: OVERVIEW & QA -->
+          <section id="admin-tab-overview" class="admin-tab">
+            <div class="page-head">
+              <div>
+                <h2 class="page-title">Overview &amp; Quality Assurance</h2>
+                <p class="page-sub">Live progress across all 9,327 students and 5 A/L streams.</p>
+              </div>
+              <button type="button" id="btn-refresh-overview" class="btn btn-secondary btn-sm">
+                Refresh Stats
+              </button>
+            </div>
+
+            <div class="kpi-grid" id="admin-kpis"></div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Stream Breakdown</h3>
+                <span class="badge badge-muted">Synced with Excel SETTINGS logic</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Stream</th>
+                      <th class="num">Students</th>
+                      <th class="num">In TOP RANK</th>
+                      <th class="num">Duplicate Index</th>
+                      <th class="num">Duplicate NIC</th>
+                      <th class="num">Incomplete</th>
+                      <th class="num">Export</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-stream-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="qa-grid">
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Duplicate Index Alerts</h3>
+                  <span id="qa-dup-idx-count" class="badge badge-danger">0</span>
+                </div>
+                <div id="qa-dup-idx-list" class="qa-list"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Duplicate NIC Alerts</h3>
+                  <span id="qa-dup-nic-count" class="badge badge-warning">0</span>
+                </div>
+                <div id="qa-dup-nic-list" class="qa-list"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3>Incomplete Entries</h3>
+                  <span id="qa-inc-count" class="badge badge-warning">0</span>
+                </div>
+                <div id="qa-inc-list" class="qa-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: BATCHES -->
+          <section id="admin-tab-batches" class="admin-tab" hidden>
+            <div class="page-head">
+              <div>
+                <h2 class="page-title">Batch Management (95 Files)</h2>
+                <p class="page-sub">Assign 100-student batches across your 35 operators.</p>
+              </div>
+              <div class="head-actions">
+                <input type="file" id="csv-import-input" accept=".csv,text/csv" hidden />
+                <button type="button" id="btn-import-csv" class="btn btn-secondary btn-sm">
+                  Import Master CSV
+                </button>
+                <button type="button" id="btn-auto-assign" class="btn btn-primary btn-sm">
+                  Auto-Assign Unassigned
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="batch-source-pills">
+                <button type="button" class="pill active" data-source="">All Sources (95)</button>
+                <button type="button" class="pill" data-source="001">001 Free Lessons (17)</button>
+                <button type="button" class="pill" data-source="002">002 Lesson Purchases (75)</button>
+                <button type="button" class="pill" data-source="003">003 Tute Purchases (3)</button>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Batch Code</th>
+                      <th>Source</th>
+                      <th class="num">Range</th>
+                      <th class="num">Progress</th>
+                      <th class="num">Pending</th>
+                      <th class="num">No Result</th>
+                      <th>Assigned Operator</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-batches-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: COLUMN VISIBILITY -->
+          <section id="admin-tab-columns" class="admin-tab" hidden>
+            <div class="page-head">
+              <div>
+                <h2 class="page-title">Operator Column Visibility</h2>
+                <p class="page-sub">
+                  Hidden columns are stripped <strong>server-side</strong> before data reaches operator browsers.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button type="button" id="btn-cols-preset-min" class="btn btn-ghost btn-sm">
+                  Minimal Preset
+                </button>
+                <button type="button" id="btn-cols-preset-default" class="btn btn-secondary btn-sm">
+                  Default Preset
+                </button>
+                <button type="button" id="btn-save-columns" class="btn btn-primary btn-sm">
+                  Save Column Settings
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Live Operator Table Preview</h3>
+                <span id="cols-enabled-count" class="badge badge-success">0 visible</span>
+              </div>
+              <div id="cols-preview-strip" class="preview-strip"></div>
+            </div>
+
+            <div id="cols-groups-container" class="cols-groups-grid"></div>
+          </section>
+
+          <!-- TAB 4: TOP RANK -->
+          <section id="admin-tab-top-rank" class="admin-tab" hidden>
+            <div class="page-head">
+              <div>
+                <h2 class="page-title">TOP RANK Leaderboard</h2>
+                <p class="page-sub" id="top-rank-rule-text">
+                  Auto-filtered across all 5 streams and deduplicated by Index Number.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button type="button" id="btn-export-toprank" class="btn btn-primary btn-sm">
+                  Export TOP RANK CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-pills" id="tr-stream-pills">
+                <button type="button" class="pill active" data-stream="">All Streams</button>
+                <button type="button" class="pill" data-stream="Maths">Maths</button>
+                <button type="button" class="pill" data-stream="Commerce">Commerce</button>
+                <button type="button" class="pill" data-stream="Arts">Arts</button>
+                <button type="button" class="pill" data-stream="ET">ET</button>
+                <button type="button" class="pill" data-stream="BST">BST</button>
+              </div>
+              <div class="search-wrap">
+                <input type="search" id="tr-search" class="search-input" placeholder="Search name, NIC, index, district..." />
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="num">#</th>
+                      <th>Name</th>
+                      <th>Stream</th>
+                      <th>NIC</th>
+                      <th>Index</th>
+                      <th>ICT</th>
+                      <th class="num">Island Rank</th>
+                      <th class="num">District Rank</th>
+                      <th>District</th>
+                      <th class="num">Z-Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tr-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: OPERATORS & SETTINGS -->
+          <section id="admin-tab-operators" class="admin-tab" hidden>
+            <div class="page-head">
+              <div>
+                <h2 class="page-title">Operators &amp; Threshold Settings</h2>
+                <p class="page-sub">Manage access codes for your team and configure TOP RANK rules.</p>
+              </div>
+              <div class="head-actions">
+                <button type="button" id="btn-export-codes" class="btn btn-secondary btn-sm">
+                  Export Codes CSV
+                </button>
+                <button type="button" id="btn-add-operator" class="btn btn-primary btn-sm">
+                  + Add Operator
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>TOP RANK Qualification Thresholds</h3>
+              </div>
+              <form id="thresholds-form" class="thresholds-grid">
+                <div class="field-group">
+                  <label for="cfg-max-island" class="field-label">Maximum Island Rank</label>
+                  <input type="number" id="cfg-max-island" class="text-input mono" min="1" step="1" />
+                </div>
+                <div class="field-group">
+                  <label for="cfg-max-district" class="field-label">Maximum District Rank</label>
+                  <input type="number" id="cfg-max-district" class="text-input mono" min="1" step="1" />
+                </div>
+                <div class="field-group">
+                  <label for="cfg-min-z" class="field-label">Minimum Maths Z-Score</label>
+                  <input type="number" id="cfg-min-z" class="text-input mono" step="0.01" />
+                </div>
+                <div class="field-group align-end">
+                  <button type="submit" class="btn btn-primary">Save Thresholds</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Operator Name</th>
+                      <th>Access Code</th>
+                      <th>Status</th>
+                      <th class="num">Batches</th>
+                      <th class="num">Progress</th>
+                      <th>Last Login</th>
+                      <th class="num">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-operators-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- RESULT ENTRY DRAWER (native <dialog>)                         -->
+    <!-- ============================================================ -->
+    <dialog id="result-drawer" class="drawer-dialog" aria-labelledby="drawer-title">
+      <form id="result-form" class="drawer-inner" method="dialog">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-kicker" id="drawer-batch-label">Batch</div>
+            <h2 id="drawer-title" class="drawer-title">Student Name</h2>
+          </div>
+          <div class="drawer-header-right">
+            <span id="drawer-toprank-badge" class="badge badge-gold" hidden>&#9733; TOP RANK</span>
+            <button type="button" id="drawer-close" class="icon-close" aria-label="Close">&times;</button>
+          </div>
+        </div>
+
+        <div class="drawer-student-info" id="drawer-student-info"></div>
+
+        <div class="drawer-body">
+          <div class="field-group">
+            <label class="field-label">Stream <span class="req">*</span></label>
+            <div class="stream-pills" id="drawer-stream-pills">
+              <button type="button" class="stream-pill" data-stream="Maths">Maths</button>
+              <button type="button" class="stream-pill" data-stream="Commerce">Commerce</button>
+              <button type="button" class="stream-pill" data-stream="Arts">Arts</button>
+              <button type="button" class="stream-pill" data-stream="ET">ET</button>
+              <button type="button" class="stream-pill" data-stream="BST">BST</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="rf-index" class="field-label">Exam Index Number</label>
+              <input type="text" id="rf-index" class="text-input mono" placeholder="e.g. 1234567" autocomplete="off" />
+              <div id="rf-index-warning" class="inline-warning" hidden></div>
+            </div>
+
+            <div class="field-group">
+              <label for="rf-district" class="field-label">Exam District</label>
+              <select id="rf-district" class="select-input"></select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ICT Grade</label>
+            <div class="grade-pills" id="drawer-ict-pills">
+              <button type="button" class="grade-pill" data-grade="A">A</button>
+              <button type="button" class="grade-pill" data-grade="B">B</button>
+              <button type="button" class="grade-pill" data-grade="C">C</button>
+              <button type="button" class="grade-pill" data-grade="S">S</button>
+              <button type="button" class="grade-pill" data-grade="F">F</button>
+              <button type="button" class="grade-pill" data-grade="Absent">Absent</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="rf-sub1" class="field-label">Subject 1</label>
+              <select id="rf-sub1" class="select-input"></select>
+            </div>
+            <div class="field-group">
+              <label for="rf-mark1" class="field-label">Mark / Grade 1</label>
+              <select id="rf-mark1" class="select-input">
+                <option value="">Select grade</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="S">S</option>
+                <option value="F">F</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="rf-sub2" class="field-label">Subject 2</label>
+              <select id="rf-sub2" class="select-input"></select>
+            </div>
+            <div class="field-group">
+              <label for="rf-mark2" class="field-label">Mark / Grade 2</label>
+              <select id="rf-mark2" class="select-input">
+                <option value="">Select grade</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="S">S</option>
+                <option value="F">F</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field-group">
+              <label for="rf-island-rank" class="field-label">Island Rank</label>
+              <input type="number" id="rf-island-rank" class="text-input mono" min="1" placeholder="e.g. 42" />
+            </div>
+            <div class="field-group">
+              <label for="rf-district-rank" class="field-label">District Rank</label>
+              <input type="number" id="rf-district-rank" class="text-input mono" min="1" placeholder="e.g. 5" />
+            </div>
+            <div class="field-group">
+              <label for="rf-zscore" class="field-label">Z-Score</label>
+              <input type="number" id="rf-zscore" class="text-input mono" step="0.0001" placeholder="e.g. 2.1540" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="rf-notes" class="field-label">Notes (optional)</label>
+            <textarea id="rf-notes" class="text-input" rows="2" placeholder="Callback notes, verification status..."></textarea>
+          </div>
+
+          <div id="rf-error" class="inline-error" hidden></div>
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" id="btn-mark-unreachable" class="btn btn-ghost btn-sm">
+            No Result / Unreachable
+          </button>
+          <div class="drawer-footer-right">
+            <button type="button" id="btn-save-only" class="btn btn-secondary">Save</button>
+            <button type="button" id="btn-save-next" class="btn btn-primary">
+              Save &amp; Next &rarr;
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ADD OPERATOR MODAL -->
+    <dialog id="add-op-modal" class="modal-dialog" aria-labelledby="add-op-title">
+      <form id="add-op-form" class="modal-inner" method="dialog">
+        <div class="drawer-header">
+          <h3 id="add-op-title" class="drawer-title">Add New Operator</h3>
+          <button type="button" id="add-op-close" class="icon-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="drawer-body">
+          <div class="field-group">
+            <label for="new-op-name" class="field-label">Operator Name</label>
+            <input type="text" id="new-op-name" class="text-input" placeholder="e.g. Kasun Perera" required />
+          </div>
+          <div class="field-group">
+            <label for="new-op-code" class="field-label">Custom Access Code (optional)</label>
+            <input type="text" id="new-op-code" class="text-input mono" placeholder="Leave blank to auto-generate" />
+          </div>
+          <div id="add-op-error" class="inline-error" hidden></div>
+        </div>
+        <div class="drawer-footer">
+          <span></span>
+          <div class="drawer-footer-right">
+            <button type="button" id="add-op-cancel" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Operator</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
