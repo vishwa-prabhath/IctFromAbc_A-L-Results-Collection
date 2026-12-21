@@ -822,7 +822,7 @@ async function loadAdminBatches() {
     state.adminOperators
       .map(
         (o) =>
-          `<option value="${o.id}" ${Number(selectedId) === Number(o.id) ? 'selected' : ''}>${esc(o.name)} (${esc(o.access_code)})${o.is_active ? '' : ' [Paused]'}</option>`
+          `<option value="${o.id}" ${selectedId !== null && selectedId !== undefined && Number(selectedId) === Number(o.id) ? 'selected' : ''}>${esc(o.name)} (${esc(o.access_code)})${o.is_active ? '' : ' [Paused]'}</option>`
       )
       .join('');
 
@@ -871,6 +871,9 @@ $('#admin-batches-tbody').addEventListener('change', async (e) => {
       body: JSON.stringify({ operator_id: opId }),
     });
     toast(`Updated assignment for ${batchCode}`, 'success');
+    if (state.batchSourceFilter === 'UNASSIGNED' && opId !== null) {
+      await loadAdminBatches();
+    }
   } catch (err) {
     toast(err.message, 'error');
   }
