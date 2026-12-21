@@ -301,25 +301,23 @@
             <div class="page-head">
               <div>
                 <h2 class="page-title">Batch Management (95 Files)</h2>
-                <p class="page-sub">Assign 100-student batches across your 35 operators.</p>
+                <p class="page-sub">Batches start unassigned — assign the next batch to an operator whenever they finish.</p>
               </div>
               <div class="head-actions">
                 <input type="file" id="csv-import-input" accept=".csv,text/csv" hidden />
-                <button type="button" id="btn-import-csv" class="btn btn-secondary btn-sm">
+                <button type="button" id="btn-import-csv" class="btn btn-primary btn-sm">
                   Import Master CSV
-                </button>
-                <button type="button" id="btn-auto-assign" class="btn btn-primary btn-sm">
-                  Auto-Assign Unassigned
                 </button>
               </div>
             </div>
 
             <div class="filter-bar">
               <div class="filter-pills" id="batch-source-pills">
-                <button type="button" class="pill active" data-source="">All Sources (95)</button>
-                <button type="button" class="pill" data-source="001">001 Free Lessons (17)</button>
-                <button type="button" class="pill" data-source="002">002 Lesson Purchases (75)</button>
-                <button type="button" class="pill" data-source="003">003 Tute Purchases (3)</button>
+                <button type="button" class="pill active" data-source="">All Sources</button>
+                <button type="button" class="pill" data-source="001">001 Free Lessons</button>
+                <button type="button" class="pill" data-source="002">002 Lesson Purchases</button>
+                <button type="button" class="pill" data-source="003">003 Tute Purchases</button>
+                <button type="button" class="pill" data-source="UNASSIGNED">Unassigned Only</button>
               </div>
             </div>
 
