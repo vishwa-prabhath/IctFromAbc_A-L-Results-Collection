@@ -1,0 +1,13 @@
+{
+  "name": "ictfromabc-al-results-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ictfromabc G.C.E. A/L Results Collection & Verification Portal",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
