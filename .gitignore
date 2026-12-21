@@ -1,0 +1,14 @@
+# Private student data & local SQLite databases (NEVER commit)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.csv
+sections/
+sections.zip
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+node_modules/
