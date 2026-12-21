@@ -804,9 +804,15 @@ $('#btn-refresh-overview').addEventListener('click', loadAdminOverview);
 
 // --- Batches tab ---
 async function loadAdminBatches() {
+  const qs =
+    state.batchSourceFilter === 'UNASSIGNED'
+      ? '?unassigned=1'
+      : state.batchSourceFilter
+      ? `?source=${encodeURIComponent(state.batchSourceFilter)}`
+      : '';
   const [opsRes, batchRes] = await Promise.all([
     api('/api/admin/operators'),
-    api(`/api/admin/batches${state.batchSourceFilter ? `?source=${state.batchSourceFilter}` : ''}`),
+    api(`/api/admin/batches${qs}`),
   ]);
   state.adminOperators = opsRes.operators || [];
   state.adminBatches = batchRes.batches || [];
@@ -889,26 +895,11 @@ $('#csv-import-input').addEventListener('change', async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || 'Import failed');
     toast(
-      `Imported ${data.imported_students.toLocaleString()} students across ${data.imported_batches} batches!`,
+      `Imported ${data.imported_students.toLocaleString()} students across ${data.imported_batches} batches (all unassigned — ready to assign manually).`,
       'success'
     );
     await loadAdminBatches();
     await loadAdminOverview();
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-});
-
-$('#btn-auto-assign').addEventListener('click', async () => {
-  try {
-    const res = await api('/api/admin/batches/auto-assign', { method: 'POST' });
-    toast(
-      res.assigned_count > 0
-        ? `Auto-assigned ${res.assigned_count} unassigned batch(es).`
-        : 'All batches are already assigned!',
-      'success'
-    );
-    await loadAdminBatches();
   } catch (err) {
     toast(err.message, 'error');
   }
