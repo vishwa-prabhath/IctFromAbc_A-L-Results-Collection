@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ictfromabc — Results Analytics &amp; Sri Lanka Map</title>
+    <title>ictfromabc - Results Analytics and Sri Lanka Map</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
@@ -28,10 +28,9 @@
             ලංකාවේ වැඩිම <strong>A</strong> සහ <strong>B</strong> සාමාර්ථ සහිත<br />
             තොරතුරු තාක්ෂණ පන්තිය
           </p>
-          <div class="login-portal-badge">
-            <span class="dot"></span>
-            A/L Rank Tracker Upload, A/B Analytics &amp; Sri Lanka Map
-          </div>
+          <p class="login-portal-sub">
+            A/L Rank Tracker Upload, A/B Analytics and Sri Lanka Map
+          </p>
         </div>
 
         <div class="login-card-wrap">
@@ -60,7 +59,7 @@
               </button>
             </form>
             <div class="login-help">
-              <a href="/" style="color:#e63210;font-weight:600;text-decoration:none">&larr; Back to Collection Portal</a>
+              <a href="/" class="login-back-link">&larr; Back to Collection Portal</a>
             </div>
           </div>
         </div>
@@ -122,9 +121,9 @@
         <section class="panel-card onedrive-sync-card">
           <div class="onedrive-head">
             <div>
-              <h3>Live OneDrive / SharePoint Sync</h3>
+              <h2 class="section-heading">Live OneDrive / SharePoint Sync</h2>
               <p class="panel-sub-inline">
-                Paste your shared Excel link (set to <em>Anyone with the link &mdash; Can view</em>). Re-syncing automatically replaces the previous copy &amp; drops duplicates.
+                Paste a shared Excel link (Anyone with the link, Can view). Re-syncing replaces the previous copy and drops duplicates.
               </p>
             </div>
             <label class="autosync-toggle">
@@ -164,11 +163,10 @@
               multiple
               hidden
             />
-            <div class="dropzone-icon" aria-hidden="true">&#8679;</div>
             <div class="dropzone-copy">
-              <strong>Drop your OneDrive Rank Tracker files here</strong> or click to browse
+              <strong>Upload Rank Tracker files (.xlsx, .xls, or .csv)</strong>
               <span class="dropzone-hint">
-                Supports multi-sheet <code>.xlsx</code> (auto-reads <em>Maths, Commerce, Arts, ET, BST</em> &amp; skips <em>TOP RANK / SETTINGS</em>), <code>.xls</code>, and <code>.csv</code>. Duplicates by Exam Index, NIC, or Name+Stream+District are dropped automatically.
+                Reads multi-sheet workbooks (Maths, Commerce, Arts, ET, BST) and skips summary/settings sheets. Duplicates by Exam Index, NIC, or Name+Stream+District are dropped.
               </span>
             </div>
             <button type="button" id="an-btn-browse" class="btn btn-primary btn-sm">
@@ -197,11 +195,14 @@
         <!-- Hero A & B Spotlight + KPI Strip -->
         <section class="hero-ab-grid">
           <div class="hero-ab-card">
-            <div class="hero-ab-kicker">Full Count &mdash; Combined A + B Passes</div>
+            <h2 class="hero-ab-kicker">Combined A + B ICT Passes</h2>
             <div class="hero-ab-main">
               <span id="an-kpi-ab" class="hero-ab-number mono">0</span>
-              <span id="an-kpi-ab-pct" class="hero-ab-pct mono">0%</span>
+              <span id="an-kpi-ab-pct" class="hero-ab-pct mono">0% of graded</span>
             </div>
+            <p class="hero-ab-context" id="an-kpi-ab-context">
+              A and B results from uploaded sheets, deduplicated by Exam Index, NIC, and Name.
+            </p>
             <div class="hero-ab-sub-row">
               <div class="hero-sub-pill a">
                 <span class="dot"></span>
@@ -218,26 +219,34 @@
             </div>
           </div>
 
-          <div class="an-kpi-side-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">TOP RANK Qualifiers</div>
+          <div class="an-kpi-strip">
+            <div class="an-metric-row">
+              <div>
+                <div class="kpi-label">TOP RANK Qualifiers</div>
+                <div class="kpi-foot" id="an-rule-hint">IR &le; 100 | DR &le; 10 | Maths Z &ge; 2.5</div>
+              </div>
               <div class="kpi-val gold mono" id="an-kpi-toprank">0</div>
-              <div class="kpi-foot" id="an-rule-hint">IR &le; 100 &middot; DR &le; 10 &middot; Maths Z &ge; 2.5</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Unique Results</div>
+            <div class="an-metric-row">
+              <div>
+                <div class="kpi-label">Unique Results</div>
+                <div class="kpi-foot" id="an-kpi-dups">0 duplicates merged</div>
+              </div>
               <div class="kpi-val mono" id="an-kpi-unique">0</div>
-              <div class="kpi-foot" id="an-kpi-dups">0 duplicates merged</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Districts Covered</div>
+            <div class="an-metric-row">
+              <div>
+                <div class="kpi-label">Districts Covered</div>
+                <div class="kpi-foot">Pinned on the Sri Lanka map below</div>
+              </div>
               <div class="kpi-val green mono" id="an-kpi-districts">0 / 25</div>
-              <div class="kpi-foot">Pinned on map below</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Other Grades (C / S / F)</div>
+            <div class="an-metric-row">
+              <div>
+                <div class="kpi-label">Other Grades (C / S / F)</div>
+                <div class="kpi-foot" id="an-kpi-csf-detail">C: 0 | S: 0 | F: 0</div>
+              </div>
               <div class="kpi-val mono" id="an-kpi-csf">0</div>
-              <div class="kpi-foot" id="an-kpi-csf-detail">C: 0 &middot; S: 0 &middot; F: 0</div>
             </div>
           </div>
         </section>
@@ -247,8 +256,8 @@
           <div class="panel-card srilanka-map-card">
             <div class="panel-head">
               <div>
-                <h3>Sri Lanka District Map</h3>
-                <p class="panel-sub-inline">Click any pinned district to inspect A/B results &amp; top rankers</p>
+                <h2 class="section-heading">Sri Lanka District Map</h2>
+                <p class="panel-sub-inline">Click any pinned district to inspect A/B results and top rankers</p>
               </div>
               <div class="filter-pills" id="an-map-mode-pills">
                 <button type="button" class="pill active" data-mode="ab">A + B</button>
@@ -265,23 +274,6 @@
                 role="img"
                 aria-label="Interactive Sri Lanka outline map showing A/L results pinned by district"
               >
-                <defs>
-                  <radialGradient id="slLandGrad" cx="45%" cy="45%" r="65%">
-                    <stop offset="0%" stop-color="#1d2230" />
-                    <stop offset="100%" stop-color="#11141c" />
-                  </radialGradient>
-                  <filter id="slGlow" x="-25%" y="-25%" width="150%" height="150%">
-                    <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#e63210" flood-opacity="0.22" />
-                  </filter>
-                  <filter id="pinGlow" x="-60%" y="-60%" width="220%" height="220%">
-                    <feGaussianBlur stdDeviation="3.5" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-
                 <!-- Subtle latitude/longitude grid backdrop -->
                 <g class="sl-grid" aria-hidden="true">
                   <line x1="20" y1="120" x2="400" y2="120" />
@@ -296,7 +288,6 @@
                 <!-- Accurate Sri Lanka Outline -->
                 <path
                   class="sl-land"
-                  filter="url(#slGlow)"
                   d="M 144.1,40.8 L 130.7,42.1 L 109.2,47.6 L 98.4,58.7 L 109.2,68.3 L 122.6,73.8 L 117.2,83.4 L 122.6,94.5 L 123.9,113.7 L 119.9,135.8 L 102.4,152.3 L 89,159.2 L 102.4,167.5 L 103.8,188.1 L 97.1,210.2 L 90.3,229.4 L 75.5,258.4 L 76.9,273.5 L 87.6,292.8 L 87.6,320.3 L 87.6,347.9 L 90.3,372.7 L 93,400.2 L 95.7,430.5 L 93,440.1 L 101.1,469.1 L 110.5,492.5 L 114.5,513.1 L 122.6,537.9 L 137.4,560 L 157.6,571 L 192.5,579.2 L 214,573.7 L 238.2,560 L 267.8,551.7 L 292,537.9 L 320.3,518.6 L 343.1,491.1 L 359.2,458.1 L 366,427.8 L 364.6,394.7 L 359.2,364.4 L 343.1,331.3 L 324.3,302.4 L 308.2,273.5 L 297.4,246 L 285.3,223.9 L 281.3,211.5 L 269.2,185.4 L 246.3,157.8 L 224.8,127.5 L 206,105.5 L 181.8,83.4 L 167,64.2 L 154.9,50.4 Z"
                 />
 
@@ -317,7 +308,7 @@
           <div class="panel-card district-detail-card">
             <div class="panel-head">
               <div>
-                <h3 id="an-district-title">Select a District</h3>
+                <h2 id="an-district-title" class="section-heading">District Leaderboard</h2>
                 <p class="panel-sub-inline" id="an-district-sub">Top districts ranked by A + B count</p>
               </div>
               <button type="button" id="an-district-clear" class="btn btn-ghost btn-sm" hidden>
@@ -350,10 +341,10 @@
         </section>
 
         <!-- Stream Breakdown -->
-        <section class="panel-card" style="margin-bottom:20px">
+        <section class="panel-card" style="margin-bottom:24px">
           <div class="panel-head">
-            <h3>Stream Breakdown (A &amp; B + TOP RANK)</h3>
-            <span class="badge badge-muted">Deduplicated by Exam Index</span>
+            <h2 class="section-heading">Stream Breakdown (A &amp; B + TOP RANK)</h2>
+            <span class="panel-sub-inline">Deduplicated by Exam Index</span>
           </div>
           <div class="table-scroll">
             <table class="data-table">
@@ -382,7 +373,7 @@
         <section class="panel-card">
           <div class="panel-head">
             <div>
-              <h3>TOP RANK Leaderboard &amp; Student Explorer</h3>
+              <h2 class="section-heading">TOP RANK Leaderboard and Student Explorer</h2>
               <p class="panel-sub-inline" id="an-explorer-meta">Showing TOP RANK qualifiers across all streams</p>
             </div>
             <div class="filter-pills" id="an-explorer-scope-pills">
