@@ -49,8 +49,6 @@ const state = {
   summary: null,
   mapMode: 'ab', // 'ab' | 'top_rank'
   lastCounterValue: 0,
-  calloutDistrict: '', // focused district shown in floating callout card
-  selectedDistrict: '', // district opened in detail panel
   explorerScope: 'top_rank',
   explorerStream: '',
   explorerDistrict: '',
@@ -141,39 +139,12 @@ function initStarfield() {
   }
 }
 
-// --- Generate Dot-Matrix Sri Lanka SVG Once ---
-function initSriLankaDotMatrix() {
+// --- Clean Sri Lanka Outline Silhouette (no dot-matrix) ---
+function initSriLankaSilhouette() {
   const coastPathEl = $('#sl-coast-path');
-  const dotsPathEl = $('#sl-dots-path');
-  if (!coastPathEl || !dotsPathEl) return;
-
-  const inside = (x, y) => {
-    let c = false;
-    for (let i = 0, j = SRI_LANKA_COAST.length - 1; i < SRI_LANKA_COAST.length; j = i++) {
-      const [xi, yi] = SRI_LANKA_COAST[i];
-      const [xj, yj] = SRI_LANKA_COAST[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-    }
-    return c;
-  };
-
-  const coastD =
-    'M ' + SRI_LANKA_COAST.map(([x, y]) => `${x + MAP_OFFSET_X},${y + MAP_OFFSET_Y}`).join(' L ') + ' Z';
+  if (!coastPathEl) return;
+  const coastD = 'M ' + SRI_LANKA_COAST.map(([x, y]) => `${x},${y}`).join(' L ') + ' Z';
   coastPathEl.setAttribute('d', coastD);
-
-  let dotsD = '';
-  const step = 12;
-  const r = 2.7;
-  for (let y = 46; y <= 578; y += step) {
-    for (let x = 76; x <= 366; x += step) {
-      if (inside(x, y)) {
-        const px = x + MAP_OFFSET_X;
-        const py = y + MAP_OFFSET_Y;
-        dotsD += `M ${px - r},${py} A ${r},${r} 0 1,0 ${px + r},${py} A ${r},${r} 0 1,0 ${px - r},${py} Z `;
-      }
-    }
-  }
-  dotsPathEl.setAttribute('d', dotsD);
 }
 
 // --- Auth Gate ---
@@ -651,9 +622,6 @@ $('#an-btn-clear-all').addEventListener('click', async () => {
   try {
     await api('/api/admin/analytics/uploads', { method: 'DELETE' });
     toast('All analytics uploads cleared.', 'success');
-    state.selectedDistrict = '';
-    state.calloutDistrict = '';
-    $('#an-district-panel').hidden = true;
     await loadSummary();
   } catch (err) {
     toast(err.message, 'error');
@@ -668,37 +636,15 @@ function populateDistrictSelect() {
     names.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
 }
 
-function populateHeroDistrictSelect(districts) {
-  const sel = $('#an-hero-district-select');
-  const active = [...districts].filter((d) => d.total > 0).sort((a, b) => b.ab - a.ab || b.total - a.total);
-  const empty = [...districts].filter((d) => d.total === 0).sort((a, b) => a.district.localeCompare(b.district));
-  const opts = [
-    ...active.map((d) => `<option value="${esc(d.district)}">${esc(d.district)} (${d.ab} A+B)</option>`),
-    ...empty.map((d) => `<option value="${esc(d.district)}">${esc(d.district)} (0)</option>`),
-  ];
-  sel.innerHTML = opts.join('') || '<option value="">No districts yet</option>';
-  if (state.calloutDistrict && districts.some((d) => d.district === state.calloutDistrict)) {
-    sel.value = state.calloutDistrict;
-  }
-}
-
 async function loadSummary() {
   try {
     const data = await api('/api/admin/analytics/summary');
     state.summary = data;
 
-    // Default callout district to #1 district by A+B (or total)
-    const active = [...(data.districts || [])].filter((d) => d.total > 0).sort((a, b) => b.ab - a.ab || b.top_rank - a.top_rank || b.total - a.total);
-    if (!state.calloutDistrict || !data.districts.some((d) => d.district === state.calloutDistrict && d.total > 0)) {
-      state.calloutDistrict = active[0]?.district || '';
-    }
-
     renderUploads(data.uploads || []);
-    populateHeroDistrictSelect(data.districts || []);
-    renderHeroKPIs(data.kpis, data.thresholds, data.top_rank_rows || [], data.uploads || []);
-    renderSriLankaMap(data.districts || [], data.top_rank_rows || []);
+    renderHeroKPIs(data.kpis, data.thresholds, data.top_rank_rows || []);
+    renderSriLankaMap(data.districts || []);
     renderStreamTable(data.streams || []);
-    if (state.selectedDistrict) await openDistrictPanel(state.selectedDistrict, false);
     await loadExplorerRows();
   } catch (err) {
     toast(err.message, 'error');
@@ -845,143 +791,79 @@ function renderHeroKPIs(k, t, topRows) {
     .join('');
 }
 
-// --- Reference 1 Circular Pins + Floating Callout Card ---
-function renderSriLankaMap(districts, topRows) {
+// --- Pop-Up Teardrop Pins on Clean Sri Lanka Silhouette (no detailed callout) ---
+function renderSriLankaMap(districts) {
   const layer = $('#sl-pins-layer');
   const mode = state.mapMode;
-  const valOf = (d) => (mode === 'ab' ? d.ab : mode === 'top_rank' ? d.top_rank : d.total);
+  const isAB = mode === 'ab';
+  const valOf = (d) => (isAB ? d.ab : d.top_rank);
   const svgNS = 'http://www.w3.org/2000/svg';
   layer.innerHTML = '';
 
-  const ordered = [...districts].sort((a, b) => (a.district === state.calloutDistrict ? 1 : b.district === state.calloutDistrict ? -1 : a.total - b.total));
+  // Render inactive dots first, then pop-up pins sorted so smaller counts sit neatly above
+  const inactive = districts.filter((d) => valOf(d) <= 0);
+  const active = districts.filter((d) => valOf(d) > 0).sort((a, b) => valOf(b) - valOf(a));
 
-  for (const d of ordered) {
+  for (const d of inactive) {
     const coord = DISTRICT_COORDS[d.district];
     if (!coord) continue;
-    const cx = coord.x + MAP_OFFSET_X;
-    const cy = coord.y + MAP_OFFSET_Y;
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('cx', String(coord.x));
+    dot.setAttribute('cy', String(coord.y));
+    dot.setAttribute('r', '3.5');
+    dot.setAttribute('class', 'ref1-dot-empty');
+    layer.appendChild(dot);
+  }
+
+  active.forEach((d, idx) => {
+    const coord = DISTRICT_COORDS[d.district];
+    if (!coord) return;
     const v = valOf(d);
-    const hasData = d.total > 0;
-    const isFocused = state.calloutDistrict === d.district;
 
     const g = document.createElementNS(svgNS, 'g');
-    g.setAttribute('class', `ref1-pin${hasData ? ' active' : ''}${isFocused ? ' focused' : ''}`);
-    g.setAttribute('transform', `translate(${cx}, ${cy})`);
-    g.setAttribute('tabindex', '0');
-    g.setAttribute('role', 'button');
-    g.setAttribute('aria-label', `${d.district}: ${d.ab} A+B passes, ${d.top_rank} TOP RANK, ${d.total} total`);
+    g.setAttribute('class', `popup-pin ${isAB ? 'ab' : 'top'}`);
+    g.setAttribute('transform', `translate(${coord.x}, ${coord.y})`);
+    g.setAttribute('aria-label', `${d.district}: ${v}`);
 
-    if (!hasData) {
-      const dot = document.createElementNS(svgNS, 'circle');
-      dot.setAttribute('r', '4');
-      dot.setAttribute('class', 'ref1-dot-empty');
-      g.appendChild(dot);
-    } else {
-      const outer = document.createElementNS(svgNS, 'circle');
-      outer.setAttribute('r', isFocused ? '18' : '14');
-      outer.setAttribute('class', isFocused || d.top_rank > 0 ? 'ref1-halo-gold' : 'ref1-halo-brand');
-      g.appendChild(outer);
+    const inner = document.createElementNS(svgNS, 'g');
+    inner.setAttribute('class', 'popup-pin-inner');
+    inner.style.animationDelay = `${Math.min(idx * 65, 520)}ms`;
 
-      const core = document.createElementNS(svgNS, 'circle');
-      core.setAttribute('r', isFocused ? '9' : '7.5');
-      core.setAttribute('class', 'ref1-core');
-      g.appendChild(core);
+    // Crisp teardrop pin tip anchored at (0, 0)
+    const shape = document.createElementNS(svgNS, 'path');
+    shape.setAttribute('d', 'M 0 0 C -9 -11 -15 -18 -15 -26 A 15 15 0 1 1 15 -26 C 15 -18 9 -11 0 0 Z');
+    shape.setAttribute('class', 'popup-pin-shape');
+    inner.appendChild(shape);
 
-      const center = document.createElementNS(svgNS, 'circle');
-      center.setAttribute('r', '2.4');
-      center.setAttribute('class', 'ref1-center');
-      g.appendChild(center);
+    // Count number centered in pin head
+    const num = document.createElementNS(svgNS, 'text');
+    num.setAttribute('x', '0');
+    num.setAttribute('y', '-25.5');
+    num.setAttribute('text-anchor', 'middle');
+    num.setAttribute('dominant-baseline', 'central');
+    num.setAttribute('class', 'popup-pin-num');
+    num.textContent = v > 99 ? '99+' : String(v);
+    inner.appendChild(num);
 
-      if (!isFocused) {
-        const lbl = document.createElementNS(svgNS, 'text');
-        lbl.setAttribute('class', 'ref1-label');
-        lbl.setAttribute('x', String(coord.dx ?? 18));
-        lbl.setAttribute('y', String(coord.dy ?? 4));
-        if (coord.anchor) lbl.setAttribute('text-anchor', coord.anchor);
-        lbl.textContent = `${d.district} (${v})`;
-        g.appendChild(lbl);
-      }
-    }
+    // Small district label tucked cleanly right next to pin head
+    const lbl = document.createElementNS(svgNS, 'text');
+    lbl.setAttribute('class', 'popup-pin-label');
+    const isLeft = coord.anchor === 'end';
+    lbl.setAttribute('x', String(isLeft ? -20 : 20));
+    lbl.setAttribute('y', '-25');
+    lbl.setAttribute('dominant-baseline', 'central');
+    lbl.setAttribute('text-anchor', isLeft ? 'end' : 'start');
+    lbl.textContent = d.district;
+    inner.appendChild(lbl);
 
-    g.addEventListener('mouseenter', () => {
-      if (!hasData) return;
-      state.calloutDistrict = d.district;
-      $('#an-hero-district-select').value = d.district;
-      updateCalloutCard(d, topRows);
-      highlightFocusedPin(d.district);
-    });
-    g.addEventListener('click', () => {
-      state.calloutDistrict = d.district;
-      $('#an-hero-district-select').value = d.district;
-      renderSriLankaMap(districts, topRows);
-      openDistrictPanel(d.district, true);
-    });
-    g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        state.calloutDistrict = d.district;
-        $('#an-hero-district-select').value = d.district;
-        renderSriLankaMap(districts, topRows);
-        openDistrictPanel(d.district, true);
-      }
-    });
-
+    g.appendChild(inner);
     layer.appendChild(g);
-  }
-
-  const focused = districts.find((x) => x.district === state.calloutDistrict);
-  updateCalloutCard(focused, topRows);
-}
-
-function highlightFocusedPin(districtName) {
-  $$('#sl-pins-layer .ref1-pin').forEach((el) => {
-    const label = el.getAttribute('aria-label') || '';
-    el.classList.toggle('focused', label.startsWith(`${districtName}:`));
   });
-}
-
-function updateCalloutCard(d, topRows) {
-  const card = $('#sl-callout-card');
-  const line = $('#sl-callout-line');
-  if (!d || !DISTRICT_COORDS[d.district]) {
-    card.hidden = true;
-    line.setAttribute('hidden', 'true');
-    return;
-  }
-  const coord = DISTRICT_COORDS[d.district];
-  const px = coord.x + MAP_OFFSET_X;
-  const py = coord.y + MAP_OFFSET_Y;
-
-  const distBest = (topRows || []).find((r) => r.district === d.district && r.island_rank !== null);
-
-  $('#sl-callout-district').textContent = d.district.toUpperCase();
-  $('#sl-callout-main').textContent = `${d.ab} A+B Passes | ${d.top_rank} TOP RANK`;
-  $('#sl-callout-sub').textContent = distBest
-    ? `Best Island Rank #${distBest.island_rank} (${distBest.name}, ${distBest.stream})`
-    : d.total > 0
-    ? `${d.total} total results (A:${d.a}, B:${d.b})`
-    : 'No results uploaded for this district yet.';
-
-  // Place callout on the left for west-side districts, right for east-side districts
-  const onLeft = coord.x < 210;
-  const cardX = onLeft ? 10 : 510;
-  const cardY = Math.max(24, Math.min(440, py - 95));
-  card.style.left = `${(cardX / 760) * 100}%`;
-  card.style.top = `${(cardY / 590) * 100}%`;
-  card.hidden = false;
-
-  // Dashed connector line inside SVG coords
-  line.setAttribute('x1', String(onLeft ? cardX + 215 : cardX + 5));
-  line.setAttribute('y1', String(cardY + 56));
-  line.setAttribute('x2', String(px + (onLeft ? -16 : 16)));
-  line.setAttribute('y2', String(py));
-  line.removeAttribute('hidden');
 }
 
 function switchShowcaseMode(mode) {
   if (state.mapMode === mode) return;
   state.mapMode = mode;
-  // One-shot pulse lift on the triple-chevron dial
   const dial = $('#an-chevron-dial');
   if (dial) {
     dial.classList.remove('dial-kick');
@@ -989,7 +871,7 @@ function switchShowcaseMode(mode) {
     dial.classList.add('dial-kick');
   }
   updateCounterShowcase(true);
-  if (state.summary) renderSriLankaMap(state.summary.districts || [], state.summary.top_rank_rows || []);
+  if (state.summary) renderSriLankaMap(state.summary.districts || []);
 }
 
 $('#an-sliding-switch').addEventListener('click', (e) => {
@@ -1000,72 +882,6 @@ $('#an-sliding-switch').addEventListener('click', (e) => {
 
 $('#an-chevron-dial').addEventListener('click', () => {
   switchShowcaseMode(state.mapMode === 'ab' ? 'top_rank' : 'ab');
-});
-
-$('#an-hero-district-select').addEventListener('change', (e) => {
-  const dist = e.target.value;
-  if (!dist || !state.summary) return;
-  state.calloutDistrict = dist;
-  renderSriLankaMap(state.summary.districts || [], state.summary.top_rank_rows || []);
-});
-
-$('#an-btn-inspect-district').addEventListener('click', () => {
-  const dist = $('#an-hero-district-select').value || state.calloutDistrict;
-  if (!dist) return;
-  state.calloutDistrict = dist;
-  openDistrictPanel(dist, true);
-});
-
-async function openDistrictPanel(name, shouldScroll = true) {
-  state.selectedDistrict = name;
-  const panel = $('#an-district-panel');
-  panel.hidden = false;
-  const d = (state.summary?.districts || []).find((x) => x.district === name);
-
-  $('#an-district-title').textContent = name;
-  $('#an-district-sub').textContent = d ? `${d.total} students in uploaded sheets` : 'District details';
-
-  if (d) {
-    $('#an-district-stats').innerHTML = `
-      <div class="dm-kpi brand"><span class="dm-lbl">A + B</span><strong class="mono">${d.ab}</strong></div>
-      <div class="dm-kpi"><span class="dm-lbl">A / B</span><strong class="mono">${d.a} / ${d.b}</strong></div>
-      <div class="dm-kpi gold"><span class="dm-lbl">TOP RANK</span><strong class="mono">${d.top_rank}</strong></div>
-      <div class="dm-kpi"><span class="dm-lbl">Best IR</span><strong class="mono">${d.best_island_rank ? '#' + d.best_island_rank : '-'}</strong></div>
-    `;
-  }
-
-  const tbody = $('#an-district-tbody');
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted)">Loading...</td></tr>';
-  if (shouldScroll) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-  try {
-    const res = await api(`/api/admin/analytics/rows?district=${encodeURIComponent(name)}&limit=150`);
-    if (res.rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">No students uploaded for this district yet.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = res.rows
-      .map(
-        (r) => `
-        <tr>
-          <td><strong>${esc(r.name) || '-'}</strong>${r.is_top_rank ? ' <span class="badge badge-gold" style="padding:2px 6px;font-size:12px">TOP</span>' : ''}</td>
-          <td>${r.stream ? `<span class="badge badge-brand">${esc(r.stream)}</span>` : '-'}</td>
-          <td>${renderGradeBadge(r.ict_grade)}</td>
-          <td class="num mono">${r.island_rank ?? '-'}</td>
-          <td class="num mono">${r.district_rank ?? '-'}</td>
-          <td class="num mono">${r.z_score !== null ? Number(r.z_score).toFixed(4) : '-'}</td>
-          <td class="mono">${esc(r.exam_index) || '-'}</td>
-        </tr>`
-      )
-      .join('');
-  } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red);padding:16px">${esc(err.message)}</td></tr>`;
-  }
-}
-
-$('#an-district-clear').addEventListener('click', () => {
-  state.selectedDistrict = '';
-  $('#an-district-panel').hidden = true;
 });
 
 function renderGradeBadge(g) {
@@ -1205,7 +1021,7 @@ $('#an-btn-export-all').addEventListener('click', () => {
 
 // --- Boot ---
 initStarfield();
-initSriLankaDotMatrix();
+initSriLankaSilhouette();
 
 (async function boot() {
   try {
