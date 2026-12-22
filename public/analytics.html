@@ -118,6 +118,42 @@
           </div>
         </div>
 
+        <!-- Live OneDrive Auto-Sync Card -->
+        <section class="panel-card onedrive-sync-card">
+          <div class="onedrive-head">
+            <div>
+              <h3>Live OneDrive / SharePoint Sync</h3>
+              <p class="panel-sub-inline">
+                Paste your shared Excel link (set to <em>Anyone with the link &mdash; Can view</em>). Re-syncing automatically replaces the previous copy &amp; drops duplicates.
+              </p>
+            </div>
+            <label class="autosync-toggle">
+              <input type="checkbox" id="an-autosync-toggle" />
+              <span>Auto-Sync every 5 min</span>
+            </label>
+          </div>
+          <div class="onedrive-row">
+            <input
+              type="url"
+              id="an-onedrive-url"
+              class="text-input"
+              placeholder="https://1drv.ms/... or SharePoint / Google Sheets share link"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="an-btn-save-link" class="btn btn-secondary btn-sm">
+              Save Link
+            </button>
+            <button type="button" id="an-btn-sync-now" class="btn btn-primary btn-sm">
+              Sync Now
+            </button>
+          </div>
+          <div class="onedrive-meta">
+            <span id="an-onedrive-status">Not synced yet</span>
+            <span class="mono" id="an-onedrive-last-sync"></span>
+          </div>
+        </section>
+
         <!-- Upload Dropzone + Uploaded Files -->
         <section class="panel-card upload-section">
           <div class="upload-dropzone" id="an-dropzone" tabindex="0" role="button" aria-label="Upload rank tracker Excel or CSV files">
@@ -132,7 +168,7 @@
             <div class="dropzone-copy">
               <strong>Drop your OneDrive Rank Tracker files here</strong> or click to browse
               <span class="dropzone-hint">
-                Supports multi-sheet <code>.xlsx</code> (auto-reads <em>Maths, Commerce, Arts, ET, BST</em> &amp; skips <em>TOP RANK / SETTINGS</em>), <code>.xls</code>, and <code>.csv</code>. Duplicates by Exam Index are merged automatically.
+                Supports multi-sheet <code>.xlsx</code> (auto-reads <em>Maths, Commerce, Arts, ET, BST</em> &amp; skips <em>TOP RANK / SETTINGS</em>), <code>.xls</code>, and <code>.csv</code>. Duplicates by Exam Index, NIC, or Name+Stream+District are dropped automatically.
               </span>
             </div>
             <button type="button" id="an-btn-browse" class="btn btn-primary btn-sm">
@@ -145,9 +181,14 @@
           <div id="an-uploads-wrap" class="uploads-wrap" hidden>
             <div class="uploads-head">
               <span class="field-label" style="margin:0">Uploaded Files (<span id="an-uploads-count">0</span>)</span>
-              <button type="button" id="an-btn-clear-all" class="btn btn-ghost btn-sm" style="color:var(--red)">
-                Clear All Uploads
-              </button>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" id="an-btn-drop-dups" class="btn btn-secondary btn-sm">
+                  Drop Duplicates
+                </button>
+                <button type="button" id="an-btn-clear-all" class="btn btn-ghost btn-sm" style="color:var(--red)">
+                  Clear All Uploads
+                </button>
+              </div>
             </div>
             <div id="an-uploads-list" class="uploads-list"></div>
           </div>
