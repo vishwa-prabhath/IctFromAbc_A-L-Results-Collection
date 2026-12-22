@@ -171,51 +171,30 @@
       </section>
 
       <main class="analytics-main">
-        <!-- ================= 2-COLUMN SPLIT HERO: MAP LEFT | RAIL COUNTER RIGHT ================= -->
+        <!-- ================= 2-COLUMN SPLIT HERO: SILHOUETTE MAP | BRANDED RAIL COUNTER ================= -->
         <section class="an-split-hero">
-          <!-- LEFT COLUMN: Selector Bar + Dot-Matrix Sri Lanka Map + Floating Callout -->
+          <!-- LEFT COLUMN: Clean Sri Lanka Silhouette + Pop-Up Teardrop Pins -->
           <div class="an-map-col">
-            <div class="district-selector-bar">
-              <div class="dsb-select-wrap">
-                <span class="dsb-dot" aria-hidden="true"></span>
-                <select id="an-hero-district-select" class="dsb-select" aria-label="Select district to inspect">
-                  <option value="">All Districts</option>
-                </select>
-              </div>
-              <button type="button" id="an-btn-inspect-district" class="dsb-cta">
-                Inspect District
-              </button>
-            </div>
-
-            <div class="sl-dot-stage" id="sl-dot-stage">
+            <div class="sl-silhouette-stage">
               <svg
                 id="sl-map-svg"
-                viewBox="0 0 760 590"
-                class="sl-dot-svg"
+                viewBox="0 0 420 595"
+                class="sl-silhouette-svg"
                 role="img"
-                aria-label="Dot-matrix Sri Lanka outline map with Reference 1 circular pins per district"
+                aria-label="Sri Lanka outline map with pop-up result pins per district"
               >
-                <path id="sl-coast-path" class="sl-dot-coast" />
-                <path id="sl-dots-path" class="sl-dot-matrix" />
-                <line id="sl-callout-line" class="sl-callout-line" x1="0" y1="0" x2="0" y2="0" hidden />
+                <path id="sl-coast-path" class="sl-silhouette-land" />
                 <g id="sl-pins-layer"></g>
               </svg>
-
-              <div id="sl-callout-card" class="sl-callout-card" hidden>
-                <div id="sl-callout-district" class="sl-callout-kicker">COLOMBO</div>
-                <div id="sl-callout-main" class="sl-callout-main">0 A+B Passes</div>
-                <div id="sl-callout-sub" class="sl-callout-sub">No results yet</div>
-              </div>
             </div>
 
             <div class="sl-inline-legend">
-              <span class="map-legend-item"><span class="lg-dot pin-gold-ring"></span> Selected / TOP RANK</span>
-              <span class="map-legend-item"><span class="lg-dot pin-active"></span> Active District</span>
-              <span class="map-legend-item"><span class="lg-dot pin-empty"></span> No Results</span>
+              <span class="map-legend-item"><span class="lg-dot pin-teardrop-ab"></span> Active District Pin</span>
+              <span class="map-legend-item"><span class="lg-dot pin-empty"></span> No Results Yet</span>
             </div>
           </div>
 
-          <!-- RIGHT COLUMN: Vertical Rail + Chevron Dial + Animated Counter + Sliding Switch -->
+          <!-- RIGHT COLUMN: Vertical Rail + Chevron Dial + ictfromabc Lockup + Animated Counter -->
           <div class="an-counter-col" id="an-counter-col" data-mode="ab">
             <div class="an-rail-wrap" aria-hidden="true">
               <svg viewBox="0 0 110 480" class="an-rail-svg" fill="none">
@@ -239,13 +218,14 @@
             </div>
 
             <div class="an-counter-body">
-              <div class="an-counter-brand">
-                <span class="an-brand-chip" aria-hidden="true">A</span>
-                <span class="an-brand-name">ictfromabc</span>
-                <span class="an-brand-tag">A/L ICT Results</span>
+              <div class="an-hero-logo-lockup">
+                <div class="an-hero-wordmark"><span class="wm-accent">ict</span>fromabc</div>
+                <p class="an-hero-si-tagline">
+                  ලංකාවේ වැඩිම <strong>A</strong> සහ <strong>B</strong> සාමාර්ථ සහිත තොරතුරු තාක්ෂණ පන්තිය
+                </p>
               </div>
 
-              <h1 class="an-sr-only">Island-Wide A/L ICT Results Analytics</h1>
+              <h1 class="an-sr-only">ictfromabc Island-Wide A/L ICT Results Analytics</h1>
 
               <div class="an-counter-display">
                 <div id="an-hero-counter" class="an-counter-num" aria-live="polite">0+</div>
@@ -299,36 +279,6 @@
                 <div class="grade-bar-legend" id="an-grade-legend"></div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <!-- ================= DISTRICT DETAIL PANEL (on Inspect / Pin click) ================= -->
-        <section id="an-district-panel" class="panel-card an-section-gap" hidden>
-          <div class="panel-head">
-            <div>
-              <h2 id="an-district-title" class="section-heading">District Details</h2>
-              <p class="panel-sub-inline" id="an-district-sub">Filtered results for the selected district</p>
-            </div>
-            <button type="button" id="an-district-clear" class="btn btn-ghost btn-sm">
-              Close Panel
-            </button>
-          </div>
-          <div id="an-district-stats" class="district-mini-kpis"></div>
-          <div class="table-scroll" style="max-height:420px;overflow-y:auto">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Stream</th>
-                  <th>ICT</th>
-                  <th class="num">Island Rank</th>
-                  <th class="num">District Rank</th>
-                  <th class="num">Z-Score</th>
-                  <th>Index</th>
-                </tr>
-              </thead>
-              <tbody id="an-district-tbody"></tbody>
-            </table>
           </div>
         </section>
 
