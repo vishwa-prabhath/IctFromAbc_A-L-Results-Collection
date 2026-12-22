@@ -1,31 +1,46 @@
-// ictfromabc — Results Analytics & Interactive Sri Lanka Map
+// ictfromabc - Results Analytics & Dot-Matrix Sri Lanka Map (Reference 1 Design)
+
+const MAP_OFFSET_X = 170;
+const MAP_OFFSET_Y = 0;
+
+const SRI_LANKA_COAST = [
+  [144.1, 40.8], [130.7, 42.1], [109.2, 47.6], [98.4, 58.7], [109.2, 68.3], [122.6, 73.8],
+  [117.2, 83.4], [122.6, 94.5], [123.9, 113.7], [119.9, 135.8], [102.4, 152.3], [89, 159.2],
+  [102.4, 167.5], [103.8, 188.1], [97.1, 210.2], [90.3, 229.4], [75.5, 258.4], [76.9, 273.5],
+  [87.6, 292.8], [87.6, 320.3], [87.6, 347.9], [90.3, 372.7], [93, 400.2], [95.7, 430.5],
+  [93, 440.1], [101.1, 469.1], [110.5, 492.5], [114.5, 513.1], [122.6, 537.9], [137.4, 560],
+  [157.6, 571], [192.5, 579.2], [214, 573.7], [238.2, 560], [267.8, 551.7], [292, 537.9],
+  [320.3, 518.6], [343.1, 491.1], [359.2, 458.1], [366, 427.8], [364.6, 394.7], [359.2, 364.4],
+  [343.1, 331.3], [324.3, 302.4], [308.2, 273.5], [297.4, 246], [285.3, 223.9], [281.3, 211.5],
+  [269.2, 185.4], [246.3, 157.8], [224.8, 127.5], [206, 105.5], [181.8, 83.4], [167, 64.2], [154.9, 50.4],
+];
 
 const DISTRICT_COORDS = {
-  Jaffna: { x: 118, y: 64 },
-  Kilinochchi: { x: 168.1, y: 100.5 },
-  Mannar: { x: 108, y: 162 },
-  Mullaitivu: { x: 216, y: 126 },
-  Vavuniya: { x: 181.4, y: 189.3 },
-  Trincomalee: { x: 270, y: 215 },
-  Anuradhapura: { x: 168.8, y: 249.9 },
-  Polonnaruwa: { x: 251.5, y: 301 },
-  Puttalam: { x: 100, y: 288 },
-  Kurunegala: { x: 163.3, y: 363.5 },
-  Matale: { x: 198.4, y: 366.1 },
-  Batticaloa: { x: 332, y: 334 },
-  Kandy: { x: 199.7, y: 390.5 },
-  Ampara: { x: 336, y: 392 },
-  Gampaha: { x: 115.9, y: 418.9 },
-  Kegalle: { x: 161.1, y: 395.9 },
-  'Nuwara Eliya': { x: 220.6, y: 437.4 },
-  Badulla: { x: 256.4, y: 431.4 },
-  Monaragala: { x: 296.1, y: 448 },
-  Colombo: { x: 106, y: 442 },
-  Kalutara: { x: 120, y: 487 },
-  Ratnapura: { x: 168.2, y: 474.2 },
-  Galle: { x: 148, y: 554 },
-  Matara: { x: 192, y: 567 },
-  Hambantota: { x: 264.9, y: 551.1 },
+  Jaffna: { x: 118, y: 64, dx: 18, dy: 4 },
+  Kilinochchi: { x: 168.1, y: 100.5, dx: 18, dy: 4 },
+  Mannar: { x: 108, y: 162, dx: -16, dy: 4, anchor: 'end' },
+  Mullaitivu: { x: 216, y: 126, dx: 18, dy: 4 },
+  Vavuniya: { x: 181.4, y: 189.3, dx: 18, dy: 4 },
+  Trincomalee: { x: 270, y: 215, dx: 18, dy: 4 },
+  Anuradhapura: { x: 168.8, y: 249.9, dx: 18, dy: 4 },
+  Polonnaruwa: { x: 251.5, y: 301, dx: 18, dy: 4 },
+  Puttalam: { x: 100, y: 288, dx: -16, dy: 4, anchor: 'end' },
+  Kurunegala: { x: 163.3, y: 363.5, dx: 0, dy: -22, anchor: 'middle' },
+  Matale: { x: 198.4, y: 366.1, dx: 18, dy: -6 },
+  Batticaloa: { x: 332, y: 334, dx: 18, dy: 4 },
+  Kandy: { x: 199.7, y: 390.5, dx: 18, dy: 4 },
+  Ampara: { x: 336, y: 392, dx: 18, dy: 4 },
+  Gampaha: { x: 115.9, y: 418.9, dx: 19, dy: 4 },
+  Kegalle: { x: 161.1, y: 395.9, dx: 18, dy: 4 },
+  'Nuwara Eliya': { x: 220.6, y: 437.4, dx: 18, dy: 4 },
+  Badulla: { x: 256.4, y: 431.4, dx: 18, dy: -6 },
+  Monaragala: { x: 296.1, y: 448, dx: 18, dy: 4 },
+  Colombo: { x: 106, y: 442, dx: -20, dy: 4, anchor: 'end' },
+  Kalutara: { x: 120, y: 487, dx: -18, dy: 4, anchor: 'end' },
+  Ratnapura: { x: 168.2, y: 474.2, dx: 18, dy: 4 },
+  Galle: { x: 148, y: 554, dx: -18, dy: 4, anchor: 'end' },
+  Matara: { x: 192, y: 567, dx: 20, dy: 6 },
+  Hambantota: { x: 264.9, y: 551.1, dx: 18, dy: 4 },
 };
 
 const SKIP_SHEETS = new Set(['top rank', 'toprank', 'settings', 'setting', 'summary', 'instructions', 'info', 'readme']);
@@ -33,8 +48,9 @@ const SKIP_SHEETS = new Set(['top rank', 'toprank', 'settings', 'setting', 'summ
 const state = {
   summary: null,
   mapMode: 'ab', // 'ab' | 'top_rank' | 'total'
-  selectedDistrict: '',
-  explorerScope: 'top_rank', // 'top_rank' | 'ab' | 'all'
+  calloutDistrict: '', // focused district shown in floating callout card
+  selectedDistrict: '', // district opened in detail panel
+  explorerScope: 'top_rank',
   explorerStream: '',
   explorerDistrict: '',
   explorerQuery: '',
@@ -75,7 +91,7 @@ async function api(url, opts = {}) {
 }
 
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString('en-LK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -122,6 +138,41 @@ function initStarfield() {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     requestAnimationFrame(frame);
   }
+}
+
+// --- Generate Dot-Matrix Sri Lanka SVG Once ---
+function initSriLankaDotMatrix() {
+  const coastPathEl = $('#sl-coast-path');
+  const dotsPathEl = $('#sl-dots-path');
+  if (!coastPathEl || !dotsPathEl) return;
+
+  const inside = (x, y) => {
+    let c = false;
+    for (let i = 0, j = SRI_LANKA_COAST.length - 1; i < SRI_LANKA_COAST.length; j = i++) {
+      const [xi, yi] = SRI_LANKA_COAST[i];
+      const [xj, yj] = SRI_LANKA_COAST[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+
+  const coastD =
+    'M ' + SRI_LANKA_COAST.map(([x, y]) => `${x + MAP_OFFSET_X},${y + MAP_OFFSET_Y}`).join(' L ') + ' Z';
+  coastPathEl.setAttribute('d', coastD);
+
+  let dotsD = '';
+  const step = 12;
+  const r = 2.7;
+  for (let y = 46; y <= 578; y += step) {
+    for (let x = 76; x <= 366; x += step) {
+      if (inside(x, y)) {
+        const px = x + MAP_OFFSET_X;
+        const py = y + MAP_OFFSET_Y;
+        dotsD += `M ${px - r},${py} A ${r},${r} 0 1,0 ${px + r},${py} A ${r},${r} 0 1,0 ${px - r},${py} Z `;
+      }
+    }
+  }
+  dotsPathEl.setAttribute('d', dotsD);
 }
 
 // --- Auth Gate ---
@@ -188,6 +239,12 @@ $('#an-btn-logout').addEventListener('click', async () => {
     // ignore
   }
   showLogin();
+});
+
+// --- Toggle Sync / Upload Drawer ---
+$('#an-btn-toggle-link').addEventListener('click', () => {
+  const drawer = $('#an-sync-drawer');
+  drawer.hidden = !drawer.hidden;
 });
 
 // --- Smart Spreadsheet Parsing (SheetJS) ---
@@ -297,15 +354,10 @@ function parseArrayBufferWorkbook(arrayBuffer, filename) {
       const arr = aoa[r] || [];
       const get = (k) => (k in colMap ? cellStr(arr[colMap[k]]) : '');
       let name = get('name');
-      if (!name) {
-        name = [get('first_name'), get('last_name')].filter(Boolean).join(' ').trim();
-      }
+      if (!name) name = [get('first_name'), get('last_name')].filter(Boolean).join(' ').trim();
       const nic = get('nic');
       const examIndex = get('exam_index');
       const ictGrade = get('ict_grade');
-      const district = get('district');
-      const zScore = get('z_score');
-
       if (!name && !nic && !examIndex && !ictGrade) continue;
 
       extracted.push({
@@ -321,8 +373,8 @@ function parseArrayBufferWorkbook(arrayBuffer, filename) {
         mark_2: get('mark_2'),
         island_rank: get('island_rank'),
         district_rank: get('district_rank'),
-        district,
-        z_score: zScore,
+        district: get('district'),
+        z_score: get('z_score'),
       });
       sheetRows++;
     }
@@ -391,7 +443,7 @@ async function handleFilesUpload(fileList) {
     toast('Please choose .xlsx, .xls, or .csv files.', 'error');
     return;
   }
-
+  $('#an-sync-drawer').hidden = false;
   const statusEl = $('#an-upload-status');
   statusEl.hidden = false;
   statusEl.className = 'upload-status info';
@@ -401,20 +453,21 @@ async function handleFilesUpload(fileList) {
     const file = files[i];
     statusEl.textContent = `Parsing ${i + 1}/${files.length}: ${file.name}...`;
     try {
+      await ensureXlsxLoaded();
       const parsed = await parseWorkbookFile(file);
       if (parsed.rows.length === 0) {
         statusEl.className = 'upload-status warn';
-        statusEl.textContent = `No filled result rows found in "${file.name}" (skipped: ${parsed.sheetsSkipped.join(', ') || 'empty'}).`;
+        statusEl.textContent = `No filled result rows found in "${file.name}".`;
         toast(`No result rows found in ${file.name}`, 'error');
         continue;
       }
 
-      statusEl.textContent = `Uploading ${parsed.rows.length.toLocaleString()} rows from ${file.name} (dropping duplicates)...`;
+      statusEl.textContent = `Uploading ${parsed.rows.length.toLocaleString()} rows from ${file.name}...`;
       const { inserted, dropped } = await uploadParsedRows(parsed, { replaceExisting: true, dropDuplicates: true });
       totalInserted += inserted;
-
       statusEl.className = 'upload-status success';
-      statusEl.textContent = `Saved ${inserted.toLocaleString()} unique rows from ${file.name}` +
+      statusEl.textContent =
+        `Saved ${inserted.toLocaleString()} unique rows from ${file.name}` +
         (dropped > 0 ? ` (${dropped.toLocaleString()} duplicates dropped)` : '') +
         (parsed.sheetsUsed.length ? ` | Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
       toast(`Saved ${inserted.toLocaleString()} unique rows (${dropped} duplicates dropped)`, 'success');
@@ -424,134 +477,11 @@ async function handleFilesUpload(fileList) {
       toast(err.message, 'error');
     }
   }
-
-  if (totalInserted > 0) {
-    await loadSummary();
-  }
+  if (totalInserted > 0) await loadSummary();
 }
 
-// --- Live OneDrive Sync ---
-let autoSyncTimer = null;
-
-async function loadOneDriveConfig() {
-  try {
-    const cfg = await api('/api/admin/analytics/onedrive-config');
-    if (cfg.url) $('#an-onedrive-url').value = cfg.url;
-    if (cfg.last_synced_at && cfg.synced_rows > 0) {
-      $('#an-onedrive-status').textContent = `Live link connected (${cfg.synced_rows.toLocaleString()} rows stored)`;
-      $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(cfg.last_synced_at)}`;
-    } else if (cfg.url) {
-      $('#an-onedrive-status').textContent = 'Link saved. Fetching latest rows...';
-    }
-    return cfg;
-  } catch {
-    return null;
-  }
-}
-
-$('#an-btn-save-link').addEventListener('click', async () => {
-  const url = $('#an-onedrive-url').value.trim();
-  try {
-    await api('/api/admin/analytics/onedrive-config', {
-      method: 'PUT',
-      body: JSON.stringify({ url }),
-    });
-    $('#an-onedrive-status').textContent = url ? 'Link saved. Click Sync Now to load results.' : 'Link cleared';
-    if (!url) $('#an-onedrive-last-sync').textContent = '';
-    toast(url ? 'OneDrive link saved.' : 'OneDrive link cleared.', 'success');
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-});
-
-async function syncFromOneDrive(silent = false) {
-  const url = $('#an-onedrive-url').value.trim();
-  const btn = $('#an-btn-sync-now');
-  const statusEl = $('#an-onedrive-status');
-  const uploadStatus = $('#an-upload-status');
-  if (!url) {
-    if (!silent) toast('Paste your OneDrive share link first.', 'error');
-    return;
-  }
-  btn.disabled = true;
-  btn.textContent = 'Syncing...';
-  statusEl.textContent = 'Fetching latest workbook from OneDrive...';
-  statusEl.style.color = '';
-  try {
-    await ensureXlsxLoaded();
-    const res = await fetch('/api/admin/analytics/fetch-onedrive', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData?.error || `Sync failed (${res.status})`);
-    }
-    const rawName = res.headers.get('X-Synced-Filename');
-    const filename = rawName ? decodeURIComponent(rawName) : 'OneDrive Live Sync.xlsx';
-    const syncedAt = res.headers.get('X-Synced-At') || new Date().toISOString();
-    const arrayBuffer = await res.arrayBuffer();
-
-    const parsed = parseArrayBufferWorkbook(arrayBuffer, filename);
-    if (parsed.rows.length === 0) {
-      throw new Error(`Synced "${filename}", but found 0 filled result rows.`);
-    }
-
-    const { inserted, dropped } = await uploadParsedRows(parsed, {
-      replaceExisting: true,
-      dropDuplicates: true,
-      markOneDriveSynced: true,
-    });
-    statusEl.textContent = `Synced ${inserted.toLocaleString()} unique rows` + (dropped > 0 ? ` (${dropped} duplicates dropped)` : '');
-    statusEl.style.color = '#6ee7b7';
-    $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(syncedAt)}`;
-
-    uploadStatus.hidden = false;
-    uploadStatus.className = 'upload-status success';
-    uploadStatus.textContent = `OneDrive synced "${filename}": ${inserted.toLocaleString()} unique rows` +
-      (dropped > 0 ? ` (${dropped} duplicates dropped)` : '') +
-      (parsed.sheetsUsed.length ? ` | Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
-
-    if (!silent) toast(`Synced ${inserted.toLocaleString()} unique rows from OneDrive`, 'success');
-    await loadSummary();
-  } catch (err) {
-    statusEl.textContent = err.message;
-    statusEl.style.color = '#fca5a5';
-    if (!silent) toast(err.message, 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Sync Now';
-  }
-}
-
-$('#an-btn-sync-now').addEventListener('click', () => syncFromOneDrive(false));
-
-$('#an-autosync-toggle').addEventListener('change', (e) => {
-  if (autoSyncTimer) {
-    clearInterval(autoSyncTimer);
-    autoSyncTimer = null;
-  }
-  if (e.target.checked) {
-    if (!$('#an-onedrive-url').value.trim()) {
-      e.target.checked = false;
-      toast('Paste and save your OneDrive link before enabling Auto-Sync.', 'error');
-      return;
-    }
-    toast('Auto-Sync enabled (every 5 minutes while this tab is open).', 'success');
-    autoSyncTimer = setInterval(() => syncFromOneDrive(true), 5 * 60 * 1000);
-  } else {
-    toast('Auto-Sync paused.', 'info');
-  }
-});
-
-// Dropzone wiring
 const dz = $('#an-dropzone');
-$('#an-btn-browse').addEventListener('click', (e) => {
-  e.stopPropagation();
-  $('#an-file-input').click();
-});
+$('#an-btn-browse').addEventListener('click', () => $('#an-file-input').click());
 dz.addEventListener('click', () => $('#an-file-input').click());
 dz.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
@@ -579,24 +509,195 @@ dz.addEventListener('drop', async (e) => {
   await handleFilesUpload(e.dataTransfer?.files);
 });
 
+// --- Live OneDrive Sync ---
+let autoSyncTimer = null;
+
+async function loadOneDriveConfig() {
+  try {
+    const cfg = await api('/api/admin/analytics/onedrive-config');
+    if (cfg.url) $('#an-onedrive-url').value = cfg.url;
+    if (cfg.last_synced_at && cfg.synced_rows > 0) {
+      $('#an-od-dot').className = 'od-status-dot live';
+      $('#an-onedrive-status').textContent = `OneDrive Connected (${cfg.synced_rows.toLocaleString()} rows)`;
+      $('#an-onedrive-last-sync').textContent = `Synced ${fmtDate(cfg.last_synced_at)}`;
+    } else if (cfg.url) {
+      $('#an-od-dot').className = 'od-status-dot pending';
+      $('#an-onedrive-status').textContent = 'OneDrive link saved. Syncing...';
+    } else {
+      $('#an-od-dot').className = 'od-status-dot';
+      $('#an-onedrive-status').textContent = 'No OneDrive link saved yet';
+    }
+    return cfg;
+  } catch {
+    return null;
+  }
+}
+
+$('#an-btn-save-link').addEventListener('click', async () => {
+  const url = $('#an-onedrive-url').value.trim();
+  try {
+    await api('/api/admin/analytics/onedrive-config', {
+      method: 'PUT',
+      body: JSON.stringify({ url }),
+    });
+    $('#an-onedrive-status').textContent = url ? 'Link saved. Click Sync Now.' : 'Link cleared';
+    if (!url) $('#an-onedrive-last-sync').textContent = '';
+    toast(url ? 'OneDrive link saved.' : 'OneDrive link cleared.', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+async function syncFromOneDrive(silent = false) {
+  const url = $('#an-onedrive-url').value.trim();
+  const btn = $('#an-btn-sync-now');
+  const statusEl = $('#an-onedrive-status');
+  const uploadStatus = $('#an-upload-status');
+  if (!url) {
+    if (!silent) {
+      $('#an-sync-drawer').hidden = false;
+      toast('Paste your OneDrive share link first.', 'error');
+    }
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+  statusEl.textContent = 'Fetching latest workbook...';
+  try {
+    await ensureXlsxLoaded();
+    const res = await fetch('/api/admin/analytics/fetch-onedrive', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error || `Sync failed (${res.status})`);
+    }
+    const rawName = res.headers.get('X-Synced-Filename');
+    const filename = rawName ? decodeURIComponent(rawName) : 'OneDrive Live Sync.xlsx';
+    const syncedAt = res.headers.get('X-Synced-At') || new Date().toISOString();
+    const arrayBuffer = await res.arrayBuffer();
+
+    const parsed = parseArrayBufferWorkbook(arrayBuffer, filename);
+    if (parsed.rows.length === 0) throw new Error(`Synced "${filename}", but found 0 filled result rows.`);
+
+    const { inserted, dropped } = await uploadParsedRows(parsed, {
+      replaceExisting: true,
+      dropDuplicates: true,
+      markOneDriveSynced: true,
+    });
+    $('#an-od-dot').className = 'od-status-dot live';
+    statusEl.textContent = `OneDrive Connected: ${filename} (${inserted.toLocaleString()} unique)`;
+    $('#an-onedrive-last-sync').textContent = `Synced ${fmtDate(syncedAt)}`;
+
+    uploadStatus.hidden = false;
+    uploadStatus.className = 'upload-status success';
+    uploadStatus.textContent =
+      `Synced "${filename}": ${inserted.toLocaleString()} unique rows` +
+      (dropped > 0 ? ` (${dropped} duplicates dropped)` : '');
+
+    if (!silent) toast(`Synced ${inserted.toLocaleString()} unique rows from OneDrive`, 'success');
+    await loadSummary();
+  } catch (err) {
+    $('#an-od-dot').className = 'od-status-dot err';
+    statusEl.textContent = err.message;
+    if (!silent) toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sync Now';
+  }
+}
+
+$('#an-btn-sync-now').addEventListener('click', () => syncFromOneDrive(false));
+
+$('#an-autosync-toggle').addEventListener('change', (e) => {
+  if (autoSyncTimer) {
+    clearInterval(autoSyncTimer);
+    autoSyncTimer = null;
+  }
+  if (e.target.checked) {
+    if (!$('#an-onedrive-url').value.trim()) {
+      e.target.checked = false;
+      toast('Paste and save your OneDrive link first.', 'error');
+      return;
+    }
+    toast('Auto-Sync enabled (every 5 minutes while this tab is open).', 'success');
+    autoSyncTimer = setInterval(() => syncFromOneDrive(true), 5 * 60 * 1000);
+  } else {
+    toast('Auto-Sync paused.', 'info');
+  }
+});
+
+$('#an-btn-drop-dups').addEventListener('click', async () => {
+  try {
+    const res = await api('/api/admin/analytics/deduplicate', { method: 'POST' });
+    toast(
+      res.dropped_duplicates > 0
+        ? `Dropped ${res.dropped_duplicates.toLocaleString()} duplicate rows (${res.remaining_rows.toLocaleString()} unique remain).`
+        : `No duplicates found. All ${res.remaining_rows.toLocaleString()} rows are unique.`,
+      'success'
+    );
+    await loadSummary();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+$('#an-btn-clear-all').addEventListener('click', async () => {
+  if (!confirm('Clear all uploaded rank tracker files from Analytics? This will not affect the Collection Portal students.')) return;
+  try {
+    await api('/api/admin/analytics/uploads', { method: 'DELETE' });
+    toast('All analytics uploads cleared.', 'success');
+    state.selectedDistrict = '';
+    state.calloutDistrict = '';
+    $('#an-district-panel').hidden = true;
+    await loadSummary();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
 // --- Data Loading & Rendering ---
 function populateDistrictSelect() {
-  const sel = $('#an-district-filter');
   const names = Object.keys(DISTRICT_COORDS).sort();
-  sel.innerHTML =
+  $('#an-district-filter').innerHTML =
     '<option value="">All Districts</option>' +
     names.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+}
+
+function populateHeroDistrictSelect(districts) {
+  const sel = $('#an-hero-district-select');
+  const active = [...districts].filter((d) => d.total > 0).sort((a, b) => b.ab - a.ab || b.total - a.total);
+  const empty = [...districts].filter((d) => d.total === 0).sort((a, b) => a.district.localeCompare(b.district));
+  const opts = [
+    ...active.map((d) => `<option value="${esc(d.district)}">${esc(d.district)} (${d.ab} A+B)</option>`),
+    ...empty.map((d) => `<option value="${esc(d.district)}">${esc(d.district)} (0)</option>`),
+  ];
+  sel.innerHTML = opts.join('') || '<option value="">No districts yet</option>';
+  if (state.calloutDistrict && districts.some((d) => d.district === state.calloutDistrict)) {
+    sel.value = state.calloutDistrict;
+  }
 }
 
 async function loadSummary() {
   try {
     const data = await api('/api/admin/analytics/summary');
     state.summary = data;
+
+    // Default callout district to #1 district by A+B (or total)
+    const active = [...(data.districts || [])].filter((d) => d.total > 0).sort((a, b) => b.ab - a.ab || b.top_rank - a.top_rank || b.total - a.total);
+    if (!state.calloutDistrict || !data.districts.some((d) => d.district === state.calloutDistrict && d.total > 0)) {
+      state.calloutDistrict = active[0]?.district || '';
+    }
+
     renderUploads(data.uploads || []);
-    renderKPIs(data.kpis, data.thresholds);
-    renderSriLankaMap(data.districts || []);
-    renderDistrictPanel();
+    populateHeroDistrictSelect(data.districts || []);
+    renderHeroKPIs(data.kpis, data.thresholds, data.top_rank_rows || [], data.uploads || []);
+    renderSriLankaMap(data.districts || [], data.top_rank_rows || []);
     renderStreamTable(data.streams || []);
+    if (state.selectedDistrict) await openDistrictPanel(state.selectedDistrict, false);
     await loadExplorerRows();
   } catch (err) {
     toast(err.message, 'error');
@@ -617,20 +718,23 @@ function renderUploads(uploads) {
       <div class="upload-chip">
         <div class="upload-chip-info">
           <strong class="upload-chip-name">${esc(u.filename)}</strong>
-          <span class="upload-chip-meta mono">${u.row_count.toLocaleString()} rows &middot; A+B: ${u.ab_count} (A:${u.a_count}, B:${u.b_count}) &middot; ${fmtDate(u.uploaded_at)}</span>
+          <span class="upload-chip-meta mono">${u.row_count.toLocaleString()} rows | A+B: ${u.ab_count} (A:${u.a_count}, B:${u.b_count}) | ${fmtDate(u.uploaded_at)}</span>
         </div>
         <button type="button" class="upload-chip-del" data-del-upload="${u.id}" title="Remove this upload" aria-label="Remove ${esc(u.filename)}">&times;</button>
       </div>`
     )
     .join('');
+
+  if (uploads.length > 0 && $('#an-od-dot').className === 'od-status-dot') {
+    $('#an-onedrive-status').textContent = `${uploads[0].filename} (${uploads[0].row_count.toLocaleString()} rows)`;
+  }
 }
 
 $('#an-uploads-list').addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-del-upload]');
   if (!btn) return;
-  const id = Number(btn.dataset.delUpload);
   try {
-    await api(`/api/admin/analytics/uploads/${id}`, { method: 'DELETE' });
+    await api(`/api/admin/analytics/uploads/${Number(btn.dataset.delUpload)}`, { method: 'DELETE' });
     toast('Removed uploaded file.', 'success');
     await loadSummary();
   } catch (err) {
@@ -638,60 +742,35 @@ $('#an-uploads-list').addEventListener('click', async (e) => {
   }
 });
 
-$('#an-btn-drop-dups').addEventListener('click', async () => {
-  try {
-    const res = await api('/api/admin/analytics/deduplicate', { method: 'POST' });
-    toast(
-      res.dropped_duplicates > 0
-        ? `Dropped ${res.dropped_duplicates.toLocaleString()} duplicate rows (${res.remaining_rows.toLocaleString()} unique remain).`
-        : `No duplicates found. All ${res.remaining_rows.toLocaleString()} rows are unique.`,
-      'success'
-    );
-    await loadSummary();
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-});
+function renderHeroKPIs(k, t, topRows, uploads) {
+  const srcName = uploads[0]?.filename ? ` from ${uploads[0].filename}` : '';
+  $('#an-hero-sub').textContent = k.total_unique > 0
+    ? `${k.ab_count.toLocaleString()} combined A and B passes across ${k.districts_covered} Sri Lanka districts${srcName}.`
+    : 'Sync your OneDrive sheet or upload a workbook to view A and B counts, TOP RANK qualifiers, and district pins.';
 
-$('#an-btn-clear-all').addEventListener('click', async () => {
-  if (!confirm('Clear all uploaded rank tracker files from Analytics? This will not affect the 9,327 students in the Collection Portal.')) return;
-  try {
-    await api('/api/admin/analytics/uploads', { method: 'DELETE' });
-    toast('All analytics uploads cleared.', 'success');
-    state.selectedDistrict = '';
-    await loadSummary();
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-});
-
-function renderKPIs(k, t) {
-  const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
-  $('#an-kpi-ab').textContent = k.ab_count.toLocaleString();
-  $('#an-kpi-ab-pct').textContent = `${k.ab_pct}% of graded`;
-  const ctxEl = $('#an-kpi-ab-context');
-  if (ctxEl) {
-    ctxEl.textContent = graded > 0
-      ? `${k.ab_count.toLocaleString()} combined A and B ICT passes out of ${graded.toLocaleString()} graded students.`
-      : 'A and B results from uploaded sheets, deduplicated by Exam Index, NIC, and Name.';
-  }
-  $('#an-kpi-a').textContent = k.a_count.toLocaleString();
-  $('#an-kpi-b').textContent = k.b_count.toLocaleString();
+  $('#an-kpi-ab').textContent = k.ab_count > 0 ? `+${k.ab_count.toLocaleString()}` : '0';
+  $('#an-kpi-ab-sub').textContent = `A: ${k.a_count} | B: ${k.b_count} (${k.ab_pct}% of graded)`;
   $('#an-kpi-toprank').textContent = k.top_rank_count.toLocaleString();
-  $('#an-rule-hint').textContent = `IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Maths Z >= ${t.min_maths_z_score}`;
-  $('#an-kpi-unique').textContent = k.total_unique.toLocaleString();
-  $('#an-kpi-dups').textContent = `${k.duplicates_merged.toLocaleString()} duplicates merged`;
+  $('#an-rule-hint').textContent = `IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Z >= ${t.min_maths_z_score}`;
   $('#an-kpi-districts').textContent = `${k.districts_covered} / 25`;
-  const csf = k.c_count + k.s_count + k.f_count;
-  $('#an-kpi-csf').textContent = csf.toLocaleString();
-  $('#an-kpi-csf-detail').textContent = `C: ${k.c_count} | S: ${k.s_count} | F: ${k.f_count}${k.absent_count ? ` | Absent: ${k.absent_count}` : ''}`;
+  $('#an-kpi-dups').textContent = `${k.duplicates_merged.toLocaleString()} duplicates dropped`;
+
+  const bestRow = [...topRows].find((r) => r.island_rank !== null && r.island_rank >= 1);
+  if (bestRow) {
+    $('#an-kpi-best-ir').textContent = `#${bestRow.island_rank}`;
+    $('#an-kpi-best-sub').textContent = `${bestRow.name || 'Top Student'} (${bestRow.district || 'LK'}, ${bestRow.stream || 'A/L'})`;
+  } else {
+    $('#an-kpi-best-ir').textContent = '-';
+    $('#an-kpi-best-sub').textContent = 'No ranked entries yet';
+  }
 
   // Grade distribution bar
+  const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
   const bar = $('#an-grade-bar');
   const legend = $('#an-grade-legend');
   if (graded === 0) {
     bar.innerHTML = '<div class="gb-empty"></div>';
-    legend.innerHTML = '<span style="color:var(--text-muted);font-size:12px">Upload result sheets to see A / B / C / S / F distribution.</span>';
+    legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Upload or sync result sheets to see A / B / C / S / F breakdown.</span>';
     return;
   }
   const segs = [
@@ -710,116 +789,137 @@ function renderKPIs(k, t) {
     .join('');
 }
 
-// --- Sri Lanka Inline SVG Map ---
-function renderSriLankaMap(districts) {
+// --- Reference 1 Circular Pins + Floating Callout Card ---
+function renderSriLankaMap(districts, topRows) {
   const layer = $('#sl-pins-layer');
   const mode = state.mapMode;
   const valOf = (d) => (mode === 'ab' ? d.ab : mode === 'top_rank' ? d.top_rank : d.total);
-  const maxVal = Math.max(1, ...districts.map(valOf));
-
   const svgNS = 'http://www.w3.org/2000/svg';
   layer.innerHTML = '';
 
-  // Sort so smaller pins render on top of larger ones (easier clicking)
-  const ordered = [...districts].sort((a, b) => valOf(b) - valOf(a));
+  const ordered = [...districts].sort((a, b) => (a.district === state.calloutDistrict ? 1 : b.district === state.calloutDistrict ? -1 : a.total - b.total));
 
   for (const d of ordered) {
     const coord = DISTRICT_COORDS[d.district];
     if (!coord) continue;
+    const cx = coord.x + MAP_OFFSET_X;
+    const cy = coord.y + MAP_OFFSET_Y;
     const v = valOf(d);
     const hasData = d.total > 0;
-    const isSelected = state.selectedDistrict === d.district;
-    const r = v > 0 ? Math.max(7, Math.min(20, 6.5 + Math.sqrt(v / maxVal) * 13.5)) : 4;
+    const isFocused = state.calloutDistrict === d.district;
 
     const g = document.createElementNS(svgNS, 'g');
-    g.setAttribute('class', `sl-pin${hasData ? ' has-data' : ''}${isSelected ? ' selected' : ''}`);
-    g.setAttribute('transform', `translate(${coord.x}, ${coord.y})`);
+    g.setAttribute('class', `ref1-pin${hasData ? ' active' : ''}${isFocused ? ' focused' : ''}`);
+    g.setAttribute('transform', `translate(${cx}, ${cy})`);
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
     g.setAttribute('aria-label', `${d.district}: ${d.ab} A+B passes, ${d.top_rank} TOP RANK, ${d.total} total`);
-    g.dataset.district = d.district;
 
-    // Gold halo if district has TOP RANK qualifiers
-    if (d.top_rank > 0) {
-      const halo = document.createElementNS(svgNS, 'circle');
-      halo.setAttribute('r', String(r + 4.5));
-      halo.setAttribute('class', 'sl-pin-halo');
-      g.appendChild(halo);
-    }
-
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('r', String(r));
-    if (v > 0) {
-      circle.setAttribute('class', mode === 'top_rank' ? 'sl-pin-circle gold' : 'sl-pin-circle brand');
-    } else if (hasData) {
-      circle.setAttribute('class', 'sl-pin-circle muted-data');
+    if (!hasData) {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('r', '4');
+      dot.setAttribute('class', 'ref1-dot-empty');
+      g.appendChild(dot);
     } else {
-      circle.setAttribute('class', 'sl-pin-circle empty');
+      const outer = document.createElementNS(svgNS, 'circle');
+      outer.setAttribute('r', isFocused ? '18' : '14');
+      outer.setAttribute('class', isFocused || d.top_rank > 0 ? 'ref1-halo-gold' : 'ref1-halo-brand');
+      g.appendChild(outer);
+
+      const core = document.createElementNS(svgNS, 'circle');
+      core.setAttribute('r', isFocused ? '9' : '7.5');
+      core.setAttribute('class', 'ref1-core');
+      g.appendChild(core);
+
+      const center = document.createElementNS(svgNS, 'circle');
+      center.setAttribute('r', '2.4');
+      center.setAttribute('class', 'ref1-center');
+      g.appendChild(center);
+
+      if (!isFocused) {
+        const lbl = document.createElementNS(svgNS, 'text');
+        lbl.setAttribute('class', 'ref1-label');
+        lbl.setAttribute('x', String(coord.dx ?? 18));
+        lbl.setAttribute('y', String(coord.dy ?? 4));
+        if (coord.anchor) lbl.setAttribute('text-anchor', coord.anchor);
+        lbl.textContent = `${d.district} (${v})`;
+        g.appendChild(lbl);
+      }
     }
-    g.appendChild(circle);
 
-    if (v > 0) {
-      const txt = document.createElementNS(svgNS, 'text');
-      txt.setAttribute('class', 'sl-pin-count');
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('dominant-baseline', 'central');
-      txt.style.fontSize = r >= 13 ? '10px' : '8.5px';
-      txt.textContent = v > 999 ? '999+' : String(v);
-      g.appendChild(txt);
-    }
-
-    const label = document.createElementNS(svgNS, 'text');
-    label.setAttribute('class', 'sl-pin-label');
-    label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('y', String(r + 11));
-    label.textContent = d.district === 'Nuwara Eliya' ? 'N.Eliya' : d.district === 'Anuradhapura' ? 'A’pura' : d.district === 'Polonnaruwa' ? 'P’naruwa' : d.district;
-    if (!hasData && !isSelected) label.classList.add('subtle');
-    g.appendChild(label);
-
-    g.addEventListener('mouseenter', (ev) => showTooltip(ev, d));
-    g.addEventListener('mousemove', (ev) => positionTooltip(ev));
-    g.addEventListener('mouseleave', hideTooltip);
-    g.addEventListener('click', () => selectDistrict(d.district));
+    g.addEventListener('mouseenter', () => {
+      if (!hasData) return;
+      state.calloutDistrict = d.district;
+      $('#an-hero-district-select').value = d.district;
+      updateCalloutCard(d, topRows);
+      highlightFocusedPin(d.district);
+    });
+    g.addEventListener('click', () => {
+      state.calloutDistrict = d.district;
+      $('#an-hero-district-select').value = d.district;
+      renderSriLankaMap(districts, topRows);
+      openDistrictPanel(d.district, true);
+    });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        selectDistrict(d.district);
+        state.calloutDistrict = d.district;
+        $('#an-hero-district-select').value = d.district;
+        renderSriLankaMap(districts, topRows);
+        openDistrictPanel(d.district, true);
       }
     });
 
     layer.appendChild(g);
   }
+
+  const focused = districts.find((x) => x.district === state.calloutDistrict);
+  updateCalloutCard(focused, topRows);
 }
 
-function showTooltip(ev, d) {
-  const tip = $('#sl-tooltip');
-  tip.innerHTML = `
-    <div class="tt-title">${esc(d.district)}</div>
-    <div class="tt-grid">
-      <span>A + B</span><strong class="mono" style="color:#ff8469">${d.ab}</strong>
-      <span>A / B</span><strong class="mono">${d.a} / ${d.b}</strong>
-      <span>TOP RANK</span><strong class="mono" style="color:var(--gold)">${d.top_rank}</strong>
-      <span>Total</span><strong class="mono">${d.total}</strong>
-      ${d.best_island_rank ? `<span>Best IR</span><strong class="mono">#${d.best_island_rank}</strong>` : ''}
-    </div>
-  `;
-  tip.hidden = false;
-  positionTooltip(ev);
+function highlightFocusedPin(districtName) {
+  $$('#sl-pins-layer .ref1-pin').forEach((el) => {
+    const label = el.getAttribute('aria-label') || '';
+    el.classList.toggle('focused', label.startsWith(`${districtName}:`));
+  });
 }
 
-function positionTooltip(ev) {
-  const tip = $('#sl-tooltip');
-  const stage = $('.map-stage').getBoundingClientRect();
-  let left = ev.clientX - stage.left + 14;
-  let top = ev.clientY - stage.top - 10;
-  if (left + 170 > stage.width) left = ev.clientX - stage.left - 175;
-  if (top < 6) top = 6;
-  tip.style.left = `${left}px`;
-  tip.style.top = `${top}px`;
-}
+function updateCalloutCard(d, topRows) {
+  const card = $('#sl-callout-card');
+  const line = $('#sl-callout-line');
+  if (!d || !DISTRICT_COORDS[d.district]) {
+    card.hidden = true;
+    line.setAttribute('hidden', 'true');
+    return;
+  }
+  const coord = DISTRICT_COORDS[d.district];
+  const px = coord.x + MAP_OFFSET_X;
+  const py = coord.y + MAP_OFFSET_Y;
 
-function hideTooltip() {
-  $('#sl-tooltip').hidden = true;
+  const distBest = (topRows || []).find((r) => r.district === d.district && r.island_rank !== null);
+
+  $('#sl-callout-district').textContent = d.district.toUpperCase();
+  $('#sl-callout-main').textContent = `${d.ab} A+B Passes | ${d.top_rank} TOP RANK`;
+  $('#sl-callout-sub').textContent = distBest
+    ? `Best Island Rank #${distBest.island_rank} (${distBest.name}, ${distBest.stream})`
+    : d.total > 0
+    ? `${d.total} total results (A:${d.a}, B:${d.b})`
+    : 'No results uploaded for this district yet.';
+
+  // Place callout on the left for west-side districts, right for east-side districts
+  const onLeft = coord.x < 210;
+  const cardX = onLeft ? 10 : 510;
+  const cardY = Math.max(24, Math.min(440, py - 95));
+  card.style.left = `${(cardX / 760) * 100}%`;
+  card.style.top = `${(cardY / 590) * 100}%`;
+  card.hidden = false;
+
+  // Dashed connector line inside SVG coords
+  line.setAttribute('x1', String(onLeft ? cardX + 215 : cardX + 5));
+  line.setAttribute('y1', String(cardY + 56));
+  line.setAttribute('x2', String(px + (onLeft ? -16 : 16)));
+  line.setAttribute('y2', String(py));
+  line.removeAttribute('hidden');
 }
 
 $('#an-map-mode-pills').addEventListener('click', (e) => {
@@ -828,118 +928,77 @@ $('#an-map-mode-pills').addEventListener('click', (e) => {
   $$('#an-map-mode-pills .pill').forEach((p) => p.classList.remove('active'));
   btn.classList.add('active');
   state.mapMode = btn.dataset.mode;
-  if (state.summary) renderSriLankaMap(state.summary.districts || []);
+  if (state.summary) renderSriLankaMap(state.summary.districts || [], state.summary.top_rank_rows || []);
 });
 
-async function selectDistrict(name) {
-  state.selectedDistrict = state.selectedDistrict === name ? '' : name;
-  if (state.summary) renderSriLankaMap(state.summary.districts || []);
-  await renderDistrictPanel();
-}
-
-$('#an-district-clear').addEventListener('click', async () => {
-  state.selectedDistrict = '';
-  if (state.summary) renderSriLankaMap(state.summary.districts || []);
-  await renderDistrictPanel();
+$('#an-hero-district-select').addEventListener('change', (e) => {
+  const dist = e.target.value;
+  if (!dist || !state.summary) return;
+  state.calloutDistrict = dist;
+  renderSriLankaMap(state.summary.districts || [], state.summary.top_rank_rows || []);
 });
 
-async function renderDistrictPanel() {
-  const districts = state.summary?.districts || [];
-  const titleEl = $('#an-district-title');
-  const subEl = $('#an-district-sub');
-  const clearBtn = $('#an-district-clear');
-  const statsEl = $('#an-district-stats');
-  const rankEl = $('#an-district-ranking');
-  const stuWrap = $('#an-district-students-wrap');
+$('#an-btn-inspect-district').addEventListener('click', () => {
+  const dist = $('#an-hero-district-select').value || state.calloutDistrict;
+  if (!dist) return;
+  state.calloutDistrict = dist;
+  openDistrictPanel(dist, true);
+});
 
-  if (!state.selectedDistrict) {
-    titleEl.textContent = 'District Leaderboard';
-    subEl.textContent = 'Ranked by A + B passes. Click a district to inspect students.';
-    clearBtn.hidden = true;
-    statsEl.hidden = true;
-    stuWrap.hidden = true;
-    rankEl.hidden = false;
+async function openDistrictPanel(name, shouldScroll = true) {
+  state.selectedDistrict = name;
+  const panel = $('#an-district-panel');
+  panel.hidden = false;
+  const d = (state.summary?.districts || []).find((x) => x.district === name);
 
-    const withData = [...districts].filter((d) => d.total > 0).sort((a, b) => b.ab - a.ab || b.top_rank - a.top_rank || b.total - a.total);
-    if (withData.length === 0) {
-      rankEl.innerHTML = '<div class="qa-empty" style="padding:28px 16px">No district data yet. Upload your OneDrive rank tracker Excel or CSV file above.</div>';
-      return;
-    }
-    const maxAB = Math.max(1, withData[0].ab, withData[0].total);
-    rankEl.innerHTML = withData
-      .map(
-        (d, i) => `
-        <button type="button" class="dist-rank-row" data-pick-district="${esc(d.district)}">
-          <span class="dr-idx mono">${i + 1}</span>
-          <div class="dr-main">
-            <div class="dr-top">
-              <strong>${esc(d.district)}</strong>
-              <span class="mono" style="font-size:12px">
-                <span style="color:#ff8469;font-weight:700">${d.ab} A+B</span>
-                ${d.top_rank > 0 ? `<span class="badge badge-gold" style="margin-left:6px;padding:1px 6px">&#9733; ${d.top_rank}</span>` : ''}
-              </span>
-            </div>
-            <div class="progress-track slim" style="width:100%;margin-top:4px">
-              <div class="progress-fill" style="width:${Math.max(4, Math.round((d.ab / maxAB) * 100))}%"></div>
-            </div>
-            <div class="dr-sub mono">A:${d.a} &middot; B:${d.b} &middot; C:${d.c} &middot; Total:${d.total}${d.best_island_rank ? ` &middot; Best IR #${d.best_island_rank}` : ''}</div>
-          </div>
-        </button>`
-      )
-      .join('');
-    return;
-  }
-
-  const d = districts.find((x) => x.district === state.selectedDistrict);
-  titleEl.textContent = state.selectedDistrict;
-  subEl.textContent = d ? `${d.total} students in uploaded sheets` : 'District details';
-  clearBtn.hidden = false;
-  rankEl.hidden = true;
-  statsEl.hidden = false;
-  stuWrap.hidden = false;
+  $('#an-district-title').textContent = name;
+  $('#an-district-sub').textContent = d ? `${d.total} students in uploaded sheets` : 'District details';
 
   if (d) {
-    statsEl.innerHTML = `
+    $('#an-district-stats').innerHTML = `
       <div class="dm-kpi brand"><span class="dm-lbl">A + B</span><strong class="mono">${d.ab}</strong></div>
       <div class="dm-kpi"><span class="dm-lbl">A / B</span><strong class="mono">${d.a} / ${d.b}</strong></div>
       <div class="dm-kpi gold"><span class="dm-lbl">TOP RANK</span><strong class="mono">${d.top_rank}</strong></div>
-      <div class="dm-kpi"><span class="dm-lbl">Best IR</span><strong class="mono">${d.best_island_rank ? '#' + d.best_island_rank : '—'}</strong></div>
+      <div class="dm-kpi"><span class="dm-lbl">Best IR</span><strong class="mono">${d.best_island_rank ? '#' + d.best_island_rank : '-'}</strong></div>
     `;
   }
 
   const tbody = $('#an-district-tbody');
-  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted)">Loading...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted)">Loading...</td></tr>';
+  if (shouldScroll) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
   try {
-    const res = await api(`/api/admin/analytics/rows?district=${encodeURIComponent(state.selectedDistrict)}&limit=150`);
+    const res = await api(`/api/admin/analytics/rows?district=${encodeURIComponent(name)}&limit=150`);
     if (res.rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">No students uploaded for this district yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">No students uploaded for this district yet.</td></tr>';
       return;
     }
     tbody.innerHTML = res.rows
       .map(
         (r) => `
         <tr>
-          <td><strong>${esc(r.name) || '—'}</strong>${r.is_top_rank ? ' <span class="badge badge-gold" style="padding:1px 5px;font-size:10px">&#9733;</span>' : ''}</td>
-          <td>${r.stream ? `<span class="badge badge-brand">${esc(r.stream)}</span>` : '—'}</td>
+          <td><strong>${esc(r.name) || '-'}</strong>${r.is_top_rank ? ' <span class="badge badge-gold" style="padding:2px 6px;font-size:12px">TOP</span>' : ''}</td>
+          <td>${r.stream ? `<span class="badge badge-brand">${esc(r.stream)}</span>` : '-'}</td>
           <td>${renderGradeBadge(r.ict_grade)}</td>
-          <td class="num mono">${r.island_rank ?? '—'}</td>
-          <td class="num mono">${r.district_rank ?? '—'}</td>
-          <td class="num mono">${r.z_score !== null ? Number(r.z_score).toFixed(4) : '—'}</td>
+          <td class="num mono">${r.island_rank ?? '-'}</td>
+          <td class="num mono">${r.district_rank ?? '-'}</td>
+          <td class="num mono">${r.z_score !== null ? Number(r.z_score).toFixed(4) : '-'}</td>
+          <td class="mono">${esc(r.exam_index) || '-'}</td>
         </tr>`
       )
       .join('');
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);padding:16px">${esc(err.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red);padding:16px">${esc(err.message)}</td></tr>`;
   }
 }
 
-$('#an-district-ranking').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-pick-district]');
-  if (btn) selectDistrict(btn.dataset.pickDistrict);
+$('#an-district-clear').addEventListener('click', () => {
+  state.selectedDistrict = '';
+  $('#an-district-panel').hidden = true;
 });
 
 function renderGradeBadge(g) {
-  if (!g) return '—';
+  if (!g) return '-';
   if (g === 'A') return '<span class="badge badge-success mono">A</span>';
   if (g === 'B') return '<span class="badge badge-brand mono">B</span>';
   if (g === 'C') return '<span class="badge badge-warning mono">C</span>';
@@ -958,15 +1017,15 @@ function renderStreamTable(streams) {
         <td><strong>${esc(s.stream)}</strong></td>
         <td class="num mono">${s.total}</td>
         <td class="num mono" style="color:var(--green)">${s.a}</td>
-        <td class="num mono" style="color:#ff8469">${s.b}</td>
+        <td class="num mono" style="color:var(--brand-text)">${s.b}</td>
         <td class="num mono"><strong>${s.ab}</strong></td>
         <td class="num mono">${s.ab_pct}%</td>
         <td class="num mono">${s.c}</td>
         <td class="num mono">${s.s}</td>
         <td class="num mono">${s.f}</td>
         <td class="num mono">${s.top_rank > 0 ? `<span class="badge badge-gold">${s.top_rank}</span>` : 0}</td>
-        <td class="num mono">${s.best_island_rank ? '#' + s.best_island_rank : '—'}</td>
-        <td class="num mono">${s.best_z_score !== null ? Number(s.best_z_score).toFixed(4) : '—'}</td>
+        <td class="num mono">${s.best_island_rank ? '#' + s.best_island_rank : '-'}</td>
+        <td class="num mono">${s.best_z_score !== null ? Number(s.best_z_score).toFixed(4) : '-'}</td>
       </tr>`;
   });
   const graded = tA + tB + tC + tS + tF;
@@ -983,8 +1042,8 @@ function renderStreamTable(streams) {
       <td class="num mono">${tS}</td>
       <td class="num mono">${tF}</td>
       <td class="num mono">${tTR}</td>
-      <td class="num">—</td>
-      <td class="num">—</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
     </tr>
   `);
   tbody.innerHTML = rows.join('');
@@ -1015,15 +1074,15 @@ async function loadExplorerRows() {
       (r, i) => `
       <tr>
         <td class="num mono" style="color:var(--text-muted)">${i + 1}</td>
-        <td><strong>${esc(r.name) || '—'}</strong>${r.is_top_rank ? ' <span class="badge badge-gold" style="padding:1px 6px;font-size:10px">&#9733; TOP</span>' : ''}</td>
-        <td>${r.stream ? `<span class="badge badge-brand">${esc(r.stream)}</span>` : '—'}</td>
+        <td><strong>${esc(r.name) || '-'}</strong>${r.is_top_rank ? ' <span class="badge badge-gold" style="padding:2px 6px;font-size:12px">TOP</span>' : ''}</td>
+        <td>${r.stream ? `<span class="badge badge-brand">${esc(r.stream)}</span>` : '-'}</td>
         <td>${renderGradeBadge(r.ict_grade)}</td>
-        <td style="font-size:12.5px;color:var(--text-secondary)">${esc([r.subject_1 ? `${r.subject_1}:${r.mark_1 || '-'}` : '', r.subject_2 ? `${r.subject_2}:${r.mark_2 || '-'}` : ''].filter(Boolean).join(' · ')) || '—'}</td>
-        <td class="num mono">${r.island_rank ?? '—'}</td>
-        <td class="num mono">${r.district_rank ?? '—'}</td>
-        <td>${esc(r.district) || '—'}</td>
-        <td class="num mono">${r.z_score !== null ? Number(r.z_score).toFixed(4) : '—'}</td>
-        <td class="mono">${esc(r.exam_index) || '—'}</td>
+        <td style="font-size:13px;color:var(--text-secondary)">${esc([r.subject_1 ? `${r.subject_1}:${r.mark_1 || '-'}` : '', r.subject_2 ? `${r.subject_2}:${r.mark_2 || '-'}` : ''].filter(Boolean).join(' | ')) || '-'}</td>
+        <td class="num mono">${r.island_rank ?? '-'}</td>
+        <td class="num mono">${r.district_rank ?? '-'}</td>
+        <td>${esc(r.district) || '-'}</td>
+        <td class="num mono">${r.z_score !== null ? Number(r.z_score).toFixed(4) : '-'}</td>
+        <td class="mono">${esc(r.exam_index) || '-'}</td>
       </tr>`
     )
     .join('');
@@ -1075,6 +1134,7 @@ $('#an-btn-export-all').addEventListener('click', () => {
 
 // --- Boot ---
 initStarfield();
+initSriLankaDotMatrix();
 
 (async function boot() {
   try {
