@@ -171,93 +171,134 @@
       </section>
 
       <main class="analytics-main">
-        <!-- ================= HERO & DOT-MATRIX SRI LANKA MAP ================= -->
-        <section class="an-hero">
-          <div class="an-hero-header">
-            <h1 class="an-hero-title">Island-Wide A/L ICT Results</h1>
-            <p class="an-hero-sub" id="an-hero-sub">
-              Sync your OneDrive sheet or upload a workbook to view A and B counts, TOP RANK qualifiers, and district pins.
-            </p>
-          </div>
-
-          <!-- Centered Reference 1 District Selector Bar -->
-          <div class="district-selector-bar">
-            <div class="dsb-select-wrap">
-              <span class="dsb-dot" aria-hidden="true"></span>
-              <select id="an-hero-district-select" class="dsb-select" aria-label="Select district to inspect">
-                <option value="">All Districts</option>
-              </select>
+        <!-- ================= 2-COLUMN SPLIT HERO: MAP LEFT | RAIL COUNTER RIGHT ================= -->
+        <section class="an-split-hero">
+          <!-- LEFT COLUMN: Selector Bar + Dot-Matrix Sri Lanka Map + Floating Callout -->
+          <div class="an-map-col">
+            <div class="district-selector-bar">
+              <div class="dsb-select-wrap">
+                <span class="dsb-dot" aria-hidden="true"></span>
+                <select id="an-hero-district-select" class="dsb-select" aria-label="Select district to inspect">
+                  <option value="">All Districts</option>
+                </select>
+              </div>
+              <button type="button" id="an-btn-inspect-district" class="dsb-cta">
+                Inspect District
+              </button>
             </div>
-            <button type="button" id="an-btn-inspect-district" class="dsb-cta">
-              Inspect District
-            </button>
-          </div>
 
-          <!-- Map Mode Pills -->
-          <div class="filter-pills" id="an-map-mode-pills" role="group" aria-label="Map pin metric">
-            <button type="button" class="pill active" data-mode="ab">A + B Passes</button>
-            <button type="button" class="pill" data-mode="top_rank">TOP RANK</button>
-            <button type="button" class="pill" data-mode="total">All Results</button>
-          </div>
+            <div class="sl-dot-stage" id="sl-dot-stage">
+              <svg
+                id="sl-map-svg"
+                viewBox="0 0 760 590"
+                class="sl-dot-svg"
+                role="img"
+                aria-label="Dot-matrix Sri Lanka outline map with Reference 1 circular pins per district"
+              >
+                <path id="sl-coast-path" class="sl-dot-coast" />
+                <path id="sl-dots-path" class="sl-dot-matrix" />
+                <line id="sl-callout-line" class="sl-callout-line" x1="0" y1="0" x2="0" y2="0" hidden />
+                <g id="sl-pins-layer"></g>
+              </svg>
 
-          <!-- Dot-Matrix Sri Lanka SVG Stage + Floating Callout Card -->
-          <div class="sl-dot-stage" id="sl-dot-stage">
-            <svg
-              id="sl-map-svg"
-              viewBox="0 0 760 590"
-              class="sl-dot-svg"
-              role="img"
-              aria-label="Dot-matrix Sri Lanka outline map with Reference 1 circular pins per district"
-            >
-              <path id="sl-coast-path" class="sl-dot-coast" />
-              <path id="sl-dots-path" class="sl-dot-matrix" />
-              <line id="sl-callout-line" class="sl-callout-line" x1="0" y1="0" x2="0" y2="0" hidden />
-              <g id="sl-pins-layer"></g>
-            </svg>
+              <div id="sl-callout-card" class="sl-callout-card" hidden>
+                <div id="sl-callout-district" class="sl-callout-kicker">COLOMBO</div>
+                <div id="sl-callout-main" class="sl-callout-main">0 A+B Passes</div>
+                <div id="sl-callout-sub" class="sl-callout-sub">No results yet</div>
+              </div>
+            </div>
 
-            <!-- Floating Reference 1 Callout Card -->
-            <div id="sl-callout-card" class="sl-callout-card" hidden>
-              <div id="sl-callout-district" class="sl-callout-kicker">COLOMBO</div>
-              <div id="sl-callout-main" class="sl-callout-main">0 A+B Passes</div>
-              <div id="sl-callout-sub" class="sl-callout-sub">No results yet</div>
+            <div class="sl-inline-legend">
+              <span class="map-legend-item"><span class="lg-dot pin-gold-ring"></span> Selected / TOP RANK</span>
+              <span class="map-legend-item"><span class="lg-dot pin-active"></span> Active District</span>
+              <span class="map-legend-item"><span class="lg-dot pin-empty"></span> No Results</span>
             </div>
           </div>
 
-          <!-- Compact Map Legend -->
-          <div class="sl-inline-legend">
-            <span class="map-legend-item"><span class="lg-dot pin-gold-ring"></span> Selected / TOP RANK District</span>
-            <span class="map-legend-item"><span class="lg-dot pin-active"></span> Active District</span>
-            <span class="map-legend-item"><span class="lg-dot pin-empty"></span> No Results Yet</span>
-          </div>
+          <!-- RIGHT COLUMN: Vertical Rail + Chevron Dial + Animated Counter + Sliding Switch -->
+          <div class="an-counter-col" id="an-counter-col" data-mode="ab">
+            <div class="an-rail-wrap" aria-hidden="true">
+              <svg viewBox="0 0 110 480" class="an-rail-svg" fill="none">
+                <path d="M 78 12 L 78 188 A 50 50 0 0 0 78 288 L 78 468" class="an-rail-track" />
+                <path d="M 78 188 A 50 50 0 0 0 78 288" class="an-rail-arc" />
+              </svg>
+              <button
+                type="button"
+                id="an-chevron-dial"
+                class="an-chevron-dial"
+                aria-label="Toggle between Total A & B and TOP RANK counter"
+                title="Click to switch counter"
+              >
+                <svg viewBox="0 0 24 32" width="22" height="30" fill="none" class="an-chevrons-svg">
+                  <path d="M 5 11 L 12 4 L 19 11" stroke="#F3F4F6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M 5 20 L 12 13 L 19 20" stroke="#C4CAD6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M 5 29 L 12 22 L 19 29" stroke="#9AA3B2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <span class="an-rail-year mono">2026 A/L</span>
+            </div>
 
-          <!-- 4-Column Editorial KPI Strip Directly Below Map -->
-          <div class="editorial-kpi-strip">
-            <div class="ekpi-cell">
-              <div class="ekpi-val" id="an-kpi-ab">+0</div>
-              <div class="ekpi-label">Combined A + B Passes</div>
-              <div class="ekpi-sub mono" id="an-kpi-ab-sub">A: 0 | B: 0 (0% of graded)</div>
-            </div>
-            <div class="ekpi-cell">
-              <div class="ekpi-val gold" id="an-kpi-toprank">0</div>
-              <div class="ekpi-label">TOP RANK Qualifiers</div>
-              <div class="ekpi-sub mono" id="an-rule-hint">IR &lt;= 100 | DR &lt;= 10 | Z &gt;= 2.5</div>
-            </div>
-            <div class="ekpi-cell">
-              <div class="ekpi-val green" id="an-kpi-districts">0 / 25</div>
-              <div class="ekpi-label">Districts Covered</div>
-              <div class="ekpi-sub mono" id="an-kpi-dups">0 duplicates dropped</div>
-            </div>
-            <div class="ekpi-cell">
-              <div class="ekpi-val coral" id="an-kpi-best-ir">-</div>
-              <div class="ekpi-label">Best Island Rank</div>
-              <div class="ekpi-sub" id="an-kpi-best-sub">No ranked entries yet</div>
-            </div>
-          </div>
+            <div class="an-counter-body">
+              <div class="an-counter-brand">
+                <span class="an-brand-chip" aria-hidden="true">A</span>
+                <span class="an-brand-name">ictfromabc</span>
+                <span class="an-brand-tag">A/L ICT Results</span>
+              </div>
 
-          <!-- Compact Grade Distribution Bar -->
-          <div class="grade-bar-section">
-            <div class="grade-bar" id="an-grade-bar" aria-label="Grade distribution bar"></div>
-            <div class="grade-bar-legend" id="an-grade-legend"></div>
+              <h1 class="an-sr-only">Island-Wide A/L ICT Results Analytics</h1>
+
+              <div class="an-counter-display">
+                <div id="an-hero-counter" class="an-counter-num" aria-live="polite">0+</div>
+                <p id="an-hero-counter-sub" class="an-counter-sub">
+                  Sync your OneDrive sheet or upload a workbook to view A and B counts and TOP RANK qualifiers.
+                </p>
+              </div>
+
+              <!-- Sliding Switch: Total A & B ⇄ TOP RANK -->
+              <div class="an-sliding-switch" id="an-sliding-switch" role="tablist" aria-label="Results counter mode">
+                <span class="an-switch-thumb" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  class="an-switch-opt active"
+                  data-switch="ab"
+                >
+                  Total A &amp; B
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  class="an-switch-opt"
+                  data-switch="top_rank"
+                >
+                  TOP RANK
+                </button>
+              </div>
+
+              <!-- Compact 3-Stat Row -->
+              <div class="an-mini-metrics">
+                <div class="an-mm-item">
+                  <span class="an-mm-val green" id="an-kpi-districts">0 / 25</span>
+                  <span class="an-mm-lbl">Districts</span>
+                </div>
+                <div class="an-mm-item">
+                  <span class="an-mm-val" id="an-kpi-best-ir">-</span>
+                  <span class="an-mm-lbl">Best Island Rank</span>
+                </div>
+                <div class="an-mm-item">
+                  <span class="an-mm-val gold" id="an-kpi-secondary">0</span>
+                  <span class="an-mm-lbl" id="an-kpi-secondary-lbl">TOP RANK</span>
+                </div>
+              </div>
+
+              <!-- Grade Distribution Bar -->
+              <div class="an-grade-wrap">
+                <div class="grade-bar" id="an-grade-bar" aria-label="Grade distribution bar"></div>
+                <div class="grade-bar-legend" id="an-grade-legend"></div>
+              </div>
+            </div>
           </div>
         </section>
 
