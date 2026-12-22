@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=2" />
+    <link rel="stylesheet" href="/styles.css?v=3" />
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   </head>
   <body>
@@ -440,10 +440,105 @@
           <div class="table-footer" id="an-explorer-footer"></div>
         </section>
       </main>
+
+      <!-- ================= SIDE TOP RANK CONSTRAINTS TAB & DRAWER ================= -->
+      <button
+        type="button"
+        id="an-rank-tab"
+        class="rank-side-tab"
+        aria-expanded="false"
+        aria-controls="an-rank-drawer"
+        title="Adjust TOP RANK country and district limits"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span class="rank-side-tab-label">Top Rank Rules</span>
+        <span class="rank-side-tab-pill mono" id="an-rank-tab-pill">100 / 10</span>
+      </button>
+
+      <aside id="an-rank-drawer" class="rank-side-drawer" aria-label="TOP RANK constraints" hidden>
+        <div class="rank-drawer-head">
+          <div>
+            <h3 class="rank-drawer-title">TOP RANK Constraints</h3>
+            <p class="rank-drawer-sub">Live updates Map, Counter, Breakdown &amp; Leaderboard</p>
+          </div>
+          <button type="button" id="an-rank-drawer-close" class="rank-drawer-close" aria-label="Close TOP RANK constraints">&times;</button>
+        </div>
+
+        <div class="rank-drawer-body">
+          <div class="rank-preset-block">
+            <span class="field-label">Quick Presets (Country / District)</span>
+            <div class="rank-presets" id="an-rank-presets">
+              <button type="button" class="pill rank-preset-btn" data-ir="10" data-dr="5" data-use-z="0">Top 10 / 5</button>
+              <button type="button" class="pill rank-preset-btn" data-ir="25" data-dr="5" data-use-z="0">Top 25 / 5</button>
+              <button type="button" class="pill rank-preset-btn" data-ir="50" data-dr="10" data-use-z="0">Top 50 / 10</button>
+              <button type="button" class="pill rank-preset-btn" data-ir="100" data-dr="10" data-use-z="1">100 / 10 + Z</button>
+            </div>
+          </div>
+
+          <div class="rank-slider-group">
+            <div class="rank-slider-head">
+              <label class="field-label" for="an-tr-ir-range">Country (Island) Rank</label>
+              <div class="rank-num-wrap">
+                <span class="rank-prefix">Top</span>
+                <input type="number" id="an-tr-ir-num" class="rank-num-input mono" min="0" max="5000" step="1" value="100" aria-label="Max Country Island Rank" />
+              </div>
+            </div>
+            <input type="range" id="an-tr-ir-range" class="rank-range" min="0" max="500" step="1" value="100" />
+            <div class="rank-range-scale mono"><span>Off (0)</span><span>10</span><span>50</span><span>100</span><span>500</span></div>
+          </div>
+
+          <div class="rank-slider-group">
+            <div class="rank-slider-head">
+              <label class="field-label" for="an-tr-dr-range">District Rank</label>
+              <div class="rank-num-wrap">
+                <span class="rank-prefix">Top</span>
+                <input type="number" id="an-tr-dr-num" class="rank-num-input mono" min="0" max="1000" step="1" value="10" aria-label="Max District Rank" />
+              </div>
+            </div>
+            <input type="range" id="an-tr-dr-range" class="rank-range" min="0" max="100" step="1" value="10" />
+            <div class="rank-range-scale mono"><span>Off (0)</span><span>5</span><span>10</span><span>25</span><span>100</span></div>
+          </div>
+
+          <div class="rank-slider-group">
+            <div class="rank-slider-head">
+              <label class="rank-z-toggle">
+                <input type="checkbox" id="an-tr-use-z" checked />
+                <span>Include Maths Z-Score</span>
+              </label>
+              <div class="rank-num-wrap">
+                <span class="rank-prefix">&ge;</span>
+                <input type="number" id="an-tr-z-num" class="rank-num-input mono" min="0" max="4" step="0.05" value="2.5" aria-label="Min Maths Z-Score" />
+              </div>
+            </div>
+            <input type="range" id="an-tr-z-range" class="rank-range" min="1" max="3.5" step="0.05" value="2.5" />
+            <div class="rank-range-scale mono"><span>1.0</span><span>1.5</span><span>2.0</span><span>2.5</span><span>3.5</span></div>
+          </div>
+
+          <div class="rank-live-summary">
+            <span class="rank-live-label">Qualifying TOP RANK</span>
+            <strong class="rank-live-count mono" id="an-tr-live-count">0</strong>
+          </div>
+        </div>
+
+        <div class="rank-drawer-foot">
+          <button type="button" id="an-tr-reset" class="btn btn-ghost btn-sm">Reset to Saved</button>
+          <button type="button" id="an-tr-save" class="btn btn-primary btn-sm">Save as Default</button>
+        </div>
+      </aside>
     </div>
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="/analytics.js?v=2"></script>
+    <script type="module" src="/analytics.js?v=3"></script>
   </body>
 </html>

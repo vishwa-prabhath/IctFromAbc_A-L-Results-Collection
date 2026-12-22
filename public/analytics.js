@@ -59,6 +59,11 @@ const state = {
   explorerMinZ: '',
   explorerSubject: '',
   explorerSort: 'island_rank',
+  trCustom: false,
+  trIr: 100,
+  trDr: 10,
+  trZ: 2.5,
+  trUseZ: true,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -642,10 +647,73 @@ function populateDistrictSelect() {
     names.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
 }
 
+function appendTopRankThresholdParams(params) {
+  if (!state.trCustom) return;
+  params.set('tr_ir', String(state.trIr));
+  params.set('tr_dr', String(state.trDr));
+  params.set('tr_use_z', state.trUseZ ? '1' : '0');
+  if (state.trUseZ) params.set('tr_z', String(state.trZ));
+}
+
+function syncRankDrawerUI() {
+  const irRange = $('#an-tr-ir-range');
+  const irNum = $('#an-tr-ir-num');
+  const drRange = $('#an-tr-dr-range');
+  const drNum = $('#an-tr-dr-num');
+  const zRange = $('#an-tr-z-range');
+  const zNum = $('#an-tr-z-num');
+  const useZ = $('#an-tr-use-z');
+  const tabPill = $('#an-rank-tab-pill');
+  const tabBtn = $('#an-rank-tab');
+
+  if (irRange) irRange.value = String(Math.min(500, Math.max(0, state.trIr)));
+  if (irNum) irNum.value = String(state.trIr);
+  if (drRange) drRange.value = String(Math.min(100, Math.max(0, state.trDr)));
+  if (drNum) drNum.value = String(state.trDr);
+  if (zRange) {
+    zRange.value = String(Math.min(3.5, Math.max(1, state.trZ)));
+    zRange.disabled = !state.trUseZ;
+  }
+  if (zNum) {
+    zNum.value = String(state.trZ);
+    zNum.disabled = !state.trUseZ;
+  }
+  if (useZ) useZ.checked = state.trUseZ;
+
+  if (tabPill) {
+    const irTxt = state.trIr > 0 ? String(state.trIr) : 'Off';
+    const drTxt = state.trDr > 0 ? String(state.trDr) : 'Off';
+    tabPill.textContent = `${irTxt} / ${drTxt}`;
+  }
+  if (tabBtn) tabBtn.classList.toggle('is-custom', state.trCustom);
+
+  $$('#an-rank-presets .rank-preset-btn').forEach((btn) => {
+    const match =
+      Number(btn.dataset.ir) === Number(state.trIr) &&
+      Number(btn.dataset.dr) === Number(state.trDr) &&
+      (btn.dataset.useZ === '1') === Boolean(state.trUseZ);
+    btn.classList.toggle('active', match);
+  });
+}
+
 async function loadSummary() {
   try {
-    const data = await api('/api/admin/analytics/summary');
+    const params = new URLSearchParams();
+    appendTopRankThresholdParams(params);
+    const qs = params.toString();
+    const data = await api(`/api/admin/analytics/summary${qs ? `?${qs}` : ''}`);
     state.summary = data;
+
+    if (!state.trCustom && data.thresholds) {
+      state.trIr = Number(data.thresholds.max_island_rank ?? 100);
+      state.trDr = Number(data.thresholds.max_district_rank ?? 10);
+      state.trZ = Number(data.thresholds.min_maths_z_score ?? 2.5);
+      state.trUseZ = data.thresholds.use_maths_z_score !== false;
+    }
+    syncRankDrawerUI();
+    if ($('#an-tr-live-count')) {
+      $('#an-tr-live-count').textContent = (data.kpis?.top_rank_count ?? 0).toLocaleString();
+    }
 
     renderUploads(data.uploads || []);
     renderHeroKPIs(data.kpis, data.thresholds, data.top_rank_rows || []);
@@ -751,9 +819,13 @@ function updateCounterShowcase() {
   animateCounterValue(numEl, targetVal, suffix);
   state.lastCounterValue = targetVal;
 
+  const trParts = [];
+  if (t.max_island_rank >= 1) trParts.push(`IR <= ${t.max_island_rank}`);
+  if (t.max_district_rank >= 1) trParts.push(`DR <= ${t.max_district_rank}`);
+  if (t.use_maths_z_score !== false) trParts.push(`Maths Z >= ${t.min_maths_z_score}`);
   subEl.textContent = isAB
     ? `Combined A and B ICT passes (A: ${k.a_count} | B: ${k.b_count} | ${k.ab_pct}% of graded)`
-    : `TOP RANK qualifiers (IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Maths Z >= ${t.min_maths_z_score})`;
+    : `TOP RANK qualifiers (${trParts.length ? trParts.join(' | ') : 'No criteria selected'})`;
 
   $('#an-kpi-districts').textContent = `${k.districts_covered} / 25`;
   const bestRow = [...topRows].find((r) => r.island_rank !== null && r.island_rank >= 1);
@@ -966,6 +1038,7 @@ function buildExplorerParams(includeLimit = true) {
   if (state.explorerMinZ) params.set('min_z', state.explorerMinZ);
   if (state.explorerSubject) params.set('subject', state.explorerSubject);
   if (state.explorerSort && state.explorerSort !== 'island_rank') params.set('sort', state.explorerSort);
+  appendTopRankThresholdParams(params);
   return params;
 }
 
@@ -1228,10 +1301,119 @@ $('#an-btn-export-ab').addEventListener('click', () => {
   window.location.href = '/api/admin/analytics/export?type=ab';
 });
 $('#an-btn-export-toprank').addEventListener('click', () => {
-  window.location.href = '/api/admin/analytics/export?type=top_rank';
+  const params = new URLSearchParams({ type: 'top_rank' });
+  appendTopRankThresholdParams(params);
+  window.location.href = `/api/admin/analytics/export?${params.toString()}`;
 });
 $('#an-btn-export-all').addEventListener('click', () => {
   window.location.href = '/api/admin/analytics/export?type=all';
+});
+
+// --- Side TOP RANK Constraints Drawer ---
+function setRankDrawerOpen(open) {
+  const drawer = $('#an-rank-drawer');
+  const tab = $('#an-rank-tab');
+  if (!drawer || !tab) return;
+  drawer.hidden = !open;
+  tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  tab.classList.toggle('open', open);
+}
+
+$('#an-rank-tab').addEventListener('click', () => {
+  const drawer = $('#an-rank-drawer');
+  setRankDrawerOpen(drawer.hidden);
+});
+
+$('#an-rank-drawer-close').addEventListener('click', () => setRankDrawerOpen(false));
+
+let rankReloadTimer = null;
+function applyCustomRankThresholds(immediate = false) {
+  state.trCustom = true;
+  syncRankDrawerUI();
+  clearTimeout(rankReloadTimer);
+  if (immediate) {
+    loadSummary();
+  } else {
+    rankReloadTimer = setTimeout(() => loadSummary(), 200);
+  }
+}
+
+$('#an-rank-presets').addEventListener('click', (e) => {
+  const btn = e.target.closest('.rank-preset-btn');
+  if (!btn) return;
+  state.trIr = Number(btn.dataset.ir);
+  state.trDr = Number(btn.dataset.dr);
+  state.trUseZ = btn.dataset.useZ === '1';
+  if (state.mapMode !== 'top_rank') switchShowcaseMode('top_rank');
+  applyCustomRankThresholds(true);
+});
+
+$('#an-tr-ir-range').addEventListener('input', (e) => {
+  state.trIr = Math.max(0, parseInt(e.target.value, 10) || 0);
+  applyCustomRankThresholds(false);
+});
+$('#an-tr-ir-num').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  state.trIr = Number.isNaN(v) ? 0 : Math.max(0, v);
+  applyCustomRankThresholds(false);
+});
+
+$('#an-tr-dr-range').addEventListener('input', (e) => {
+  state.trDr = Math.max(0, parseInt(e.target.value, 10) || 0);
+  applyCustomRankThresholds(false);
+});
+$('#an-tr-dr-num').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  state.trDr = Number.isNaN(v) ? 0 : Math.max(0, v);
+  applyCustomRankThresholds(false);
+});
+
+$('#an-tr-use-z').addEventListener('change', (e) => {
+  state.trUseZ = e.target.checked;
+  applyCustomRankThresholds(true);
+});
+
+$('#an-tr-z-range').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (!Number.isNaN(v)) {
+    state.trZ = v;
+    applyCustomRankThresholds(false);
+  }
+});
+$('#an-tr-z-num').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (!Number.isNaN(v)) {
+    state.trZ = v;
+    applyCustomRankThresholds(false);
+  }
+});
+
+$('#an-tr-reset').addEventListener('click', async () => {
+  state.trCustom = false;
+  await loadSummary();
+  toast('Reset to saved TOP RANK defaults.', 'info');
+});
+
+$('#an-tr-save').addEventListener('click', async () => {
+  const btn = $('#an-tr-save');
+  btn.disabled = true;
+  try {
+    await api('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        max_island_rank: Math.max(1, state.trIr || 1),
+        max_district_rank: Math.max(1, state.trDr || 1),
+        min_maths_z_score: state.trZ,
+      }),
+    });
+    state.trCustom = !state.trUseZ;
+    await loadSummary();
+    toast('Saved TOP RANK defaults.', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // --- Boot ---
