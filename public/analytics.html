@@ -37,7 +37,7 @@
           <div class="login-card">
             <h1 class="login-card-title">Admin Sign-In</h1>
             <p class="login-card-sub">
-              Sign in with your administrator code to upload OneDrive result sheets &amp; view analytics.
+              Sign in with your administrator code to view live A/L results and sync OneDrive sheets.
             </p>
             <form id="an-login-form" novalidate>
               <input
@@ -73,7 +73,7 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- ANALYTICS APP SHELL                                           -->
+    <!-- ANALYTICS APP SHELL (Figma Reference 1 Redesign)              -->
     <!-- ============================================================ -->
     <div id="an-app-shell" class="app-shell" hidden>
       <header class="topbar">
@@ -82,7 +82,7 @@
             <span class="wm-accent">ict</span>fromabc
           </a>
           <span class="topbar-divider"></span>
-          <span class="topbar-subtitle">Results Analytics &amp; Sri Lanka Map</span>
+          <span class="topbar-subtitle">Results Analytics and Sri Lanka Map</span>
         </div>
 
         <div class="topbar-right">
@@ -95,67 +95,19 @@
         </div>
       </header>
 
-      <main class="analytics-main">
-        <!-- Page Heading + Export Actions -->
-        <div class="page-head">
-          <div>
-            <h1 class="page-title">A/L Results Analytics</h1>
-            <p class="page-sub" id="an-subtitle">
-              Upload Excel (<code>.xlsx</code> / <code>.xls</code>) or CSV rank tracker files from OneDrive for live A/B counts, TOP RANK leaderboard &amp; district map.
-            </p>
+      <!-- Compact OneDrive Live Sync Bar -->
+      <section class="onedrive-bar" aria-label="OneDrive sync controls">
+        <div class="onedrive-bar-inner">
+          <div class="onedrive-bar-left">
+            <span class="od-status-dot" id="an-od-dot" aria-hidden="true"></span>
+            <span id="an-onedrive-status" class="od-status-text">Checking OneDrive sync...</span>
+            <span id="an-onedrive-last-sync" class="od-last-sync mono"></span>
           </div>
-          <div class="head-actions">
-            <button type="button" id="an-btn-export-ab" class="btn btn-primary btn-sm">
-              Export A &amp; B CSV
-            </button>
-            <button type="button" id="an-btn-export-toprank" class="btn btn-secondary btn-sm">
-              Export TOP RANK CSV
-            </button>
-            <button type="button" id="an-btn-export-all" class="btn btn-ghost btn-sm">
-              Export All CSV
-            </button>
-          </div>
-        </div>
 
-        <!-- Live OneDrive Auto-Sync Card -->
-        <section class="panel-card onedrive-sync-card">
-          <div class="onedrive-head">
-            <div>
-              <h2 class="section-heading">Live OneDrive / SharePoint Sync</h2>
-              <p class="panel-sub-inline">
-                Paste a shared Excel link (Anyone with the link, Can view). Re-syncing replaces the previous copy and drops duplicates.
-              </p>
-            </div>
-            <label class="autosync-toggle">
-              <input type="checkbox" id="an-autosync-toggle" />
-              <span>Auto-Sync every 5 min</span>
-            </label>
-          </div>
-          <div class="onedrive-row">
-            <input
-              type="url"
-              id="an-onedrive-url"
-              class="text-input"
-              placeholder="https://1drv.ms/... or SharePoint / Google Sheets share link"
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <button type="button" id="an-btn-save-link" class="btn btn-secondary btn-sm">
-              Save Link
+          <div class="onedrive-bar-actions">
+            <button type="button" id="an-btn-toggle-link" class="btn btn-ghost btn-sm">
+              Link &amp; Uploads
             </button>
-            <button type="button" id="an-btn-sync-now" class="btn btn-primary btn-sm">
-              Sync Now
-            </button>
-          </div>
-          <div class="onedrive-meta">
-            <span id="an-onedrive-status">Not synced yet</span>
-            <span class="mono" id="an-onedrive-last-sync"></span>
-          </div>
-        </section>
-
-        <!-- Upload Dropzone + Uploaded Files -->
-        <section class="panel-card upload-section">
-          <div class="upload-dropzone" id="an-dropzone" tabindex="0" role="button" aria-label="Upload rank tracker Excel or CSV files">
             <input
               type="file"
               id="an-file-input"
@@ -163,188 +115,187 @@
               multiple
               hidden
             />
-            <div class="dropzone-copy">
-              <strong>Upload Rank Tracker files (.xlsx, .xls, or .csv)</strong>
-              <span class="dropzone-hint">
-                Reads multi-sheet workbooks (Maths, Commerce, Arts, ET, BST) and skips summary/settings sheets. Duplicates by Exam Index, NIC, or Name+Stream+District are dropped.
-              </span>
-            </div>
-            <button type="button" id="an-btn-browse" class="btn btn-primary btn-sm">
-              Choose Files
+            <button type="button" id="an-btn-browse" class="btn btn-secondary btn-sm">
+              Upload Sheet
+            </button>
+            <button type="button" id="an-btn-drop-dups" class="btn btn-ghost btn-sm">
+              Drop Duplicates
+            </button>
+            <button type="button" id="an-btn-sync-now" class="btn btn-primary btn-sm">
+              Sync Now
             </button>
           </div>
+        </div>
 
-          <div id="an-upload-status" class="upload-status" hidden></div>
+        <!-- Collapsible Link & Uploaded Files Drawer -->
+        <div id="an-sync-drawer" class="sync-drawer" hidden>
+          <div class="sync-drawer-inner">
+            <div class="onedrive-row">
+              <input
+                type="url"
+                id="an-onedrive-url"
+                class="text-input"
+                placeholder="https://1drv.ms/... or SharePoint / Google Sheets share link"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" id="an-btn-save-link" class="btn btn-secondary btn-sm">
+                Save Link
+              </button>
+              <label class="autosync-toggle">
+                <input type="checkbox" id="an-autosync-toggle" />
+                <span>Auto-Sync 5 min</span>
+              </label>
+            </div>
 
-          <div id="an-uploads-wrap" class="uploads-wrap" hidden>
-            <div class="uploads-head">
-              <span class="field-label" style="margin:0">Uploaded Files (<span id="an-uploads-count">0</span>)</span>
-              <div style="display:flex;gap:8px;align-items:center">
-                <button type="button" id="an-btn-drop-dups" class="btn btn-secondary btn-sm">
-                  Drop Duplicates
-                </button>
+            <div class="upload-dropzone compact" id="an-dropzone" tabindex="0" role="button" aria-label="Drop rank tracker Excel or CSV files">
+              <div class="dropzone-copy">
+                <strong>Drop .xlsx, .xls, or .csv files here to upload manually</strong>
+                <span class="dropzone-hint">Reads Maths, Commerce, Arts, ET, BST tabs. Re-uploading replaces the previous file and drops duplicates.</span>
+              </div>
+            </div>
+
+            <div id="an-upload-status" class="upload-status" hidden></div>
+
+            <div id="an-uploads-wrap" class="uploads-wrap" hidden>
+              <div class="uploads-head">
+                <span class="field-label" style="margin:0">Uploaded Files (<span id="an-uploads-count">0</span>)</span>
                 <button type="button" id="an-btn-clear-all" class="btn btn-ghost btn-sm" style="color:var(--red)">
                   Clear All Uploads
                 </button>
               </div>
+              <div id="an-uploads-list" class="uploads-list"></div>
             </div>
-            <div id="an-uploads-list" class="uploads-list"></div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Hero A & B Spotlight + KPI Strip -->
-        <section class="hero-ab-grid">
-          <div class="hero-ab-card">
-            <h2 class="hero-ab-kicker">Combined A + B ICT Passes</h2>
-            <div class="hero-ab-main">
-              <span id="an-kpi-ab" class="hero-ab-number mono">0</span>
-              <span id="an-kpi-ab-pct" class="hero-ab-pct mono">0% of graded</span>
-            </div>
-            <p class="hero-ab-context" id="an-kpi-ab-context">
-              A and B results from uploaded sheets, deduplicated by Exam Index, NIC, and Name.
+      <main class="analytics-main">
+        <!-- ================= HERO & DOT-MATRIX SRI LANKA MAP ================= -->
+        <section class="an-hero">
+          <div class="an-hero-header">
+            <h1 class="an-hero-title">Island-Wide A/L ICT Results</h1>
+            <p class="an-hero-sub" id="an-hero-sub">
+              Sync your OneDrive sheet or upload a workbook to view A and B counts, TOP RANK qualifiers, and district pins.
             </p>
-            <div class="hero-ab-sub-row">
-              <div class="hero-sub-pill a">
-                <span class="dot"></span>
-                A Passes: <strong id="an-kpi-a" class="mono">0</strong>
-              </div>
-              <div class="hero-sub-pill b">
-                <span class="dot"></span>
-                B Passes: <strong id="an-kpi-b" class="mono">0</strong>
-              </div>
+          </div>
+
+          <!-- Centered Reference 1 District Selector Bar -->
+          <div class="district-selector-bar">
+            <div class="dsb-select-wrap">
+              <span class="dsb-dot" aria-hidden="true"></span>
+              <select id="an-hero-district-select" class="dsb-select" aria-label="Select district to inspect">
+                <option value="">All Districts</option>
+              </select>
             </div>
-            <div class="grade-bar-wrap">
-              <div class="grade-bar" id="an-grade-bar" aria-label="Grade distribution bar"></div>
-              <div class="grade-bar-legend" id="an-grade-legend"></div>
+            <button type="button" id="an-btn-inspect-district" class="dsb-cta">
+              Inspect District
+            </button>
+          </div>
+
+          <!-- Map Mode Pills -->
+          <div class="filter-pills" id="an-map-mode-pills" role="group" aria-label="Map pin metric">
+            <button type="button" class="pill active" data-mode="ab">A + B Passes</button>
+            <button type="button" class="pill" data-mode="top_rank">TOP RANK</button>
+            <button type="button" class="pill" data-mode="total">All Results</button>
+          </div>
+
+          <!-- Dot-Matrix Sri Lanka SVG Stage + Floating Callout Card -->
+          <div class="sl-dot-stage" id="sl-dot-stage">
+            <svg
+              id="sl-map-svg"
+              viewBox="0 0 760 590"
+              class="sl-dot-svg"
+              role="img"
+              aria-label="Dot-matrix Sri Lanka outline map with Reference 1 circular pins per district"
+            >
+              <path id="sl-coast-path" class="sl-dot-coast" />
+              <path id="sl-dots-path" class="sl-dot-matrix" />
+              <line id="sl-callout-line" class="sl-callout-line" x1="0" y1="0" x2="0" y2="0" hidden />
+              <g id="sl-pins-layer"></g>
+            </svg>
+
+            <!-- Floating Reference 1 Callout Card -->
+            <div id="sl-callout-card" class="sl-callout-card" hidden>
+              <div id="sl-callout-district" class="sl-callout-kicker">COLOMBO</div>
+              <div id="sl-callout-main" class="sl-callout-main">0 A+B Passes</div>
+              <div id="sl-callout-sub" class="sl-callout-sub">No results yet</div>
             </div>
           </div>
 
-          <div class="an-kpi-strip">
-            <div class="an-metric-row">
-              <div>
-                <div class="kpi-label">TOP RANK Qualifiers</div>
-                <div class="kpi-foot" id="an-rule-hint">IR &le; 100 | DR &le; 10 | Maths Z &ge; 2.5</div>
-              </div>
-              <div class="kpi-val gold mono" id="an-kpi-toprank">0</div>
-            </div>
-            <div class="an-metric-row">
-              <div>
-                <div class="kpi-label">Unique Results</div>
-                <div class="kpi-foot" id="an-kpi-dups">0 duplicates merged</div>
-              </div>
-              <div class="kpi-val mono" id="an-kpi-unique">0</div>
-            </div>
-            <div class="an-metric-row">
-              <div>
-                <div class="kpi-label">Districts Covered</div>
-                <div class="kpi-foot">Pinned on the Sri Lanka map below</div>
-              </div>
-              <div class="kpi-val green mono" id="an-kpi-districts">0 / 25</div>
-            </div>
-            <div class="an-metric-row">
-              <div>
-                <div class="kpi-label">Other Grades (C / S / F)</div>
-                <div class="kpi-foot" id="an-kpi-csf-detail">C: 0 | S: 0 | F: 0</div>
-              </div>
-              <div class="kpi-val mono" id="an-kpi-csf">0</div>
-            </div>
+          <!-- Compact Map Legend -->
+          <div class="sl-inline-legend">
+            <span class="map-legend-item"><span class="lg-dot pin-gold-ring"></span> Selected / TOP RANK District</span>
+            <span class="map-legend-item"><span class="lg-dot pin-active"></span> Active District</span>
+            <span class="map-legend-item"><span class="lg-dot pin-empty"></span> No Results Yet</span>
           </div>
-        </section>
 
-        <!-- Interactive Sri Lanka Map + District Detail Panel -->
-        <section class="map-section-grid">
-          <div class="panel-card srilanka-map-card">
-            <div class="panel-head">
-              <div>
-                <h2 class="section-heading">Sri Lanka District Map</h2>
-                <p class="panel-sub-inline">Click any pinned district to inspect A/B results and top rankers</p>
-              </div>
-              <div class="filter-pills" id="an-map-mode-pills">
-                <button type="button" class="pill active" data-mode="ab">A + B</button>
-                <button type="button" class="pill" data-mode="top_rank">TOP RANK</button>
-                <button type="button" class="pill" data-mode="total">All Results</button>
-              </div>
+          <!-- 4-Column Editorial KPI Strip Directly Below Map -->
+          <div class="editorial-kpi-strip">
+            <div class="ekpi-cell">
+              <div class="ekpi-val" id="an-kpi-ab">+0</div>
+              <div class="ekpi-label">Combined A + B Passes</div>
+              <div class="ekpi-sub mono" id="an-kpi-ab-sub">A: 0 | B: 0 (0% of graded)</div>
             </div>
-
-            <div class="map-stage">
-              <svg
-                id="sl-map-svg"
-                viewBox="0 0 420 620"
-                class="sl-svg"
-                role="img"
-                aria-label="Interactive Sri Lanka outline map showing A/L results pinned by district"
-              >
-                <!-- Subtle latitude/longitude grid backdrop -->
-                <g class="sl-grid" aria-hidden="true">
-                  <line x1="20" y1="120" x2="400" y2="120" />
-                  <line x1="20" y1="240" x2="400" y2="240" />
-                  <line x1="20" y1="360" x2="400" y2="360" />
-                  <line x1="20" y1="480" x2="400" y2="480" />
-                  <line x1="110" y1="20" x2="110" y2="600" />
-                  <line x1="210" y1="20" x2="210" y2="600" />
-                  <line x1="310" y1="20" x2="310" y2="600" />
-                </g>
-
-                <!-- Accurate Sri Lanka Outline -->
-                <path
-                  class="sl-land"
-                  d="M 144.1,40.8 L 130.7,42.1 L 109.2,47.6 L 98.4,58.7 L 109.2,68.3 L 122.6,73.8 L 117.2,83.4 L 122.6,94.5 L 123.9,113.7 L 119.9,135.8 L 102.4,152.3 L 89,159.2 L 102.4,167.5 L 103.8,188.1 L 97.1,210.2 L 90.3,229.4 L 75.5,258.4 L 76.9,273.5 L 87.6,292.8 L 87.6,320.3 L 87.6,347.9 L 90.3,372.7 L 93,400.2 L 95.7,430.5 L 93,440.1 L 101.1,469.1 L 110.5,492.5 L 114.5,513.1 L 122.6,537.9 L 137.4,560 L 157.6,571 L 192.5,579.2 L 214,573.7 L 238.2,560 L 267.8,551.7 L 292,537.9 L 320.3,518.6 L 343.1,491.1 L 359.2,458.1 L 366,427.8 L 364.6,394.7 L 359.2,364.4 L 343.1,331.3 L 324.3,302.4 L 308.2,273.5 L 297.4,246 L 285.3,223.9 L 281.3,211.5 L 269.2,185.4 L 246.3,157.8 L 224.8,127.5 L 206,105.5 L 181.8,83.4 L 167,64.2 L 154.9,50.4 Z"
-                />
-
-                <!-- Dynamic Pins Layer -->
-                <g id="sl-pins-layer"></g>
-              </svg>
-
-              <div id="sl-tooltip" class="sl-tooltip" hidden></div>
+            <div class="ekpi-cell">
+              <div class="ekpi-val gold" id="an-kpi-toprank">0</div>
+              <div class="ekpi-label">TOP RANK Qualifiers</div>
+              <div class="ekpi-sub mono" id="an-rule-hint">IR &lt;= 100 | DR &lt;= 10 | Z &gt;= 2.5</div>
             </div>
-
-            <div class="map-legend">
-              <span class="map-legend-item"><span class="lg-dot brand"></span> A+B / Results Pin</span>
-              <span class="map-legend-item"><span class="lg-dot gold-ring"></span> Has TOP RANK</span>
-              <span class="map-legend-item"><span class="lg-dot empty"></span> No Data Yet</span>
+            <div class="ekpi-cell">
+              <div class="ekpi-val green" id="an-kpi-districts">0 / 25</div>
+              <div class="ekpi-label">Districts Covered</div>
+              <div class="ekpi-sub mono" id="an-kpi-dups">0 duplicates dropped</div>
+            </div>
+            <div class="ekpi-cell">
+              <div class="ekpi-val coral" id="an-kpi-best-ir">-</div>
+              <div class="ekpi-label">Best Island Rank</div>
+              <div class="ekpi-sub" id="an-kpi-best-sub">No ranked entries yet</div>
             </div>
           </div>
 
-          <div class="panel-card district-detail-card">
-            <div class="panel-head">
-              <div>
-                <h2 id="an-district-title" class="section-heading">District Leaderboard</h2>
-                <p class="panel-sub-inline" id="an-district-sub">Top districts ranked by A + B count</p>
-              </div>
-              <button type="button" id="an-district-clear" class="btn btn-ghost btn-sm" hidden>
-                All Districts
-              </button>
-            </div>
-
-            <div id="an-district-stats" class="district-mini-kpis" hidden></div>
-
-            <div id="an-district-ranking" class="district-ranking-list"></div>
-
-            <div id="an-district-students-wrap" hidden>
-              <div class="table-scroll" style="max-height:420px;overflow-y:auto">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Stream</th>
-                      <th>ICT</th>
-                      <th class="num">IR</th>
-                      <th class="num">DR</th>
-                      <th class="num">Z</th>
-                    </tr>
-                  </thead>
-                  <tbody id="an-district-tbody"></tbody>
-                </table>
-              </div>
-            </div>
+          <!-- Compact Grade Distribution Bar -->
+          <div class="grade-bar-section">
+            <div class="grade-bar" id="an-grade-bar" aria-label="Grade distribution bar"></div>
+            <div class="grade-bar-legend" id="an-grade-legend"></div>
           </div>
         </section>
 
-        <!-- Stream Breakdown -->
-        <section class="panel-card" style="margin-bottom:24px">
+        <!-- ================= DISTRICT DETAIL PANEL (on Inspect / Pin click) ================= -->
+        <section id="an-district-panel" class="panel-card an-section-gap" hidden>
+          <div class="panel-head">
+            <div>
+              <h2 id="an-district-title" class="section-heading">District Details</h2>
+              <p class="panel-sub-inline" id="an-district-sub">Filtered results for the selected district</p>
+            </div>
+            <button type="button" id="an-district-clear" class="btn btn-ghost btn-sm">
+              Close Panel
+            </button>
+          </div>
+          <div id="an-district-stats" class="district-mini-kpis"></div>
+          <div class="table-scroll" style="max-height:420px;overflow-y:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Stream</th>
+                  <th>ICT</th>
+                  <th class="num">Island Rank</th>
+                  <th class="num">District Rank</th>
+                  <th class="num">Z-Score</th>
+                  <th>Index</th>
+                </tr>
+              </thead>
+              <tbody id="an-district-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= STREAM BREAKDOWN ================= -->
+        <section class="panel-card an-section-gap">
           <div class="panel-head">
             <h2 class="section-heading">Stream Breakdown (A &amp; B + TOP RANK)</h2>
-            <span class="panel-sub-inline">Deduplicated by Exam Index</span>
+            <span class="panel-sub-inline" id="an-stream-meta">Deduplicated by Exam Index, NIC, and Name</span>
           </div>
           <div class="table-scroll">
             <table class="data-table">
@@ -369,31 +320,44 @@
           </div>
         </section>
 
-        <!-- TOP RANK & Full Results Explorer -->
+        <!-- ================= TOP RANK LEADERBOARD & EXPLORER ================= -->
         <section class="panel-card">
           <div class="panel-head">
             <div>
               <h2 class="section-heading">TOP RANK Leaderboard and Student Explorer</h2>
               <p class="panel-sub-inline" id="an-explorer-meta">Showing TOP RANK qualifiers across all streams</p>
             </div>
-            <div class="filter-pills" id="an-explorer-scope-pills">
-              <button type="button" class="pill active" data-scope="top_rank">TOP RANK</button>
-              <button type="button" class="pill" data-scope="ab">A &amp; B Only</button>
-              <button type="button" class="pill" data-scope="all">All Results</button>
+            <div class="head-actions">
+              <button type="button" id="an-btn-export-ab" class="btn btn-primary btn-sm">
+                Export A &amp; B CSV
+              </button>
+              <button type="button" id="an-btn-export-toprank" class="btn btn-secondary btn-sm">
+                Export TOP RANK CSV
+              </button>
+              <button type="button" id="an-btn-export-all" class="btn btn-ghost btn-sm">
+                Export All CSV
+              </button>
             </div>
           </div>
 
-          <div class="filter-bar" style="padding:12px 16px;border-bottom:1px solid var(--border);margin-bottom:0">
-            <div class="filter-pills" id="an-stream-pills">
-              <button type="button" class="pill active" data-stream="">All Streams</button>
-              <button type="button" class="pill" data-stream="Maths">Maths</button>
-              <button type="button" class="pill" data-stream="Commerce">Commerce</button>
-              <button type="button" class="pill" data-stream="Arts">Arts</button>
-              <button type="button" class="pill" data-stream="ET">ET</button>
-              <button type="button" class="pill" data-stream="BST">BST</button>
+          <div class="filter-bar explorer-filter-bar">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <div class="filter-pills" id="an-explorer-scope-pills">
+                <button type="button" class="pill active" data-scope="top_rank">TOP RANK</button>
+                <button type="button" class="pill" data-scope="ab">A &amp; B Only</button>
+                <button type="button" class="pill" data-scope="all">All Results</button>
+              </div>
+              <div class="filter-pills" id="an-stream-pills">
+                <button type="button" class="pill active" data-stream="">All Streams</button>
+                <button type="button" class="pill" data-stream="Maths">Maths</button>
+                <button type="button" class="pill" data-stream="Commerce">Commerce</button>
+                <button type="button" class="pill" data-stream="Arts">Arts</button>
+                <button type="button" class="pill" data-stream="ET">ET</button>
+                <button type="button" class="pill" data-stream="BST">BST</button>
+              </div>
             </div>
             <div class="search-wrap" style="display:flex;gap:8px;align-items:center">
-              <select id="an-district-filter" class="select-input" style="min-width:155px;min-height:36px;padding:6px 10px">
+              <select id="an-district-filter" class="select-input" style="min-width:155px;min-height:38px;padding:6px 10px">
                 <option value="">All Districts</option>
               </select>
               <input type="search" id="an-search" class="search-input" placeholder="Search name, index, NIC..." />
