@@ -1412,3 +1412,500 @@ textarea.text-input {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   DEDICATED ANALYTICS & SRI LANKA MAP PAGE (/analytics)
+   ============================================================ */
+.nav-item-accent {
+  background: var(--brand-soft);
+  border: 1px solid rgba(230, 50, 16, 0.35);
+  color: #ff9c88;
+}
+.nav-item-accent:hover {
+  background: rgba(230, 50, 16, 0.22);
+  color: #ffffff;
+}
+
+.analytics-main {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 24px 28px 56px;
+}
+
+.panel-sub-inline {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Dropzone */
+.upload-section {
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.upload-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-strong);
+  background: rgba(24, 27, 36, 0.65);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+  border-color: var(--brand);
+  background: rgba(230, 50, 16, 0.08);
+}
+
+.dropzone-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  border: 1px solid rgba(230, 50, 16, 0.35);
+  color: #ff7e66;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dropzone-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+.dropzone-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.upload-status {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+}
+.upload-status.success {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--green-soft);
+  color: #6ee7b7;
+}
+.upload-status.warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--amber-soft);
+  color: #fcd34d;
+}
+.upload-status.error {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: var(--red-soft);
+  color: #fca5a5;
+}
+
+.uploads-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.uploads-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.uploads-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.upload-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+}
+.upload-chip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.upload-chip-name {
+  font-size: 12.5px;
+  color: #fff;
+}
+.upload-chip-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.upload-chip-del {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.upload-chip-del:hover {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* Hero A & B Spotlight */
+.hero-ab-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.hero-ab-card {
+  background:
+    radial-gradient(circle at top right, rgba(230, 50, 16, 0.2), transparent 55%),
+    var(--surface);
+  border: 1px solid rgba(230, 50, 16, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.hero-ab-kicker {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #ff9c88;
+}
+.hero-ab-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.hero-ab-number {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 4.5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+.hero-ab-pct {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6ee7b7;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.hero-ab-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+.hero-sub-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hero-sub-pill.a .dot { background: var(--green); }
+.hero-sub-pill.b .dot { background: var(--brand); }
+
+.grade-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+.gb-seg { height: 100%; transition: width 0.35s ease; }
+.gb-empty { width: 100%; background: var(--surface-hover); }
+.gb-a { background: #10b981; }
+.gb-b { background: #e63210; }
+.gb-c { background: #f59e0b; }
+.gb-s { background: #60a5fa; }
+.gb-f { background: #4b5563; }
+
+.grade-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.gb-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.an-kpi-side-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.kpi-foot {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Sri Lanka Map Section */
+.map-section-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+.srilanka-map-card,
+.district-detail-card {
+  display: flex;
+  flex-direction: column;
+}
+.map-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 12px 6px;
+  background: radial-gradient(circle at center, rgba(230, 50, 16, 0.06), transparent 65%);
+  min-height: 460px;
+}
+.sl-svg {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  overflow: visible;
+}
+.sl-grid line {
+  stroke: rgba(255, 255, 255, 0.045);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.sl-land {
+  fill: url(#slLandGrad);
+  stroke: #40485e;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sl-pin {
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.15s ease;
+}
+.sl-pin:hover .sl-pin-circle,
+.sl-pin:focus-visible .sl-pin-circle,
+.sl-pin.selected .sl-pin-circle {
+  stroke: #ffffff;
+  stroke-width: 2.2;
+}
+.sl-pin-halo {
+  fill: rgba(251, 191, 36, 0.16);
+  stroke: #fbbf24;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.sl-pin-circle.brand {
+  fill: rgba(230, 50, 16, 0.88);
+  stroke: #ff9c88;
+  stroke-width: 1.2;
+}
+.sl-pin-circle.gold {
+  fill: rgba(245, 158, 11, 0.92);
+  stroke: #fef08a;
+  stroke-width: 1.3;
+}
+.sl-pin-circle.muted-data {
+  fill: #3b4254;
+  stroke: #6b7280;
+  stroke-width: 1;
+}
+.sl-pin-circle.empty {
+  fill: #202532;
+  stroke: #3f4659;
+  stroke-width: 1;
+}
+.sl-pin-count {
+  fill: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  pointer-events: none;
+}
+.sl-pin-label {
+  fill: #d1d5db;
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 600;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #0b0d12;
+  stroke-width: 2.6px;
+}
+.sl-pin-label.subtle {
+  fill: #6b7280;
+  font-weight: 500;
+}
+
+.sl-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  min-width: 162px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 16, 22, 0.96);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+}
+.tt-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.tt-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.lg-dot.brand { background: var(--brand); }
+.lg-dot.gold-ring { border: 2px solid var(--gold); background: rgba(251, 191, 36, 0.2); }
+.lg-dot.empty { background: #202532; border: 1px solid #3f4659; }
+
+/* District Detail / Ranking */
+.district-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.dm-kpi {
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dm-kpi.brand { border-color: rgba(230, 50, 16, 0.4); background: var(--brand-soft); }
+.dm-kpi.gold { border-color: rgba(251, 191, 36, 0.4); background: var(--gold-soft); }
+.dm-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
+.dm-kpi strong { font-size: 18px; color: #fff; }
+
+.district-ranking-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  gap: 4px;
+}
+.dist-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.dist-rank-row:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.dr-idx {
+  width: 22px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.dr-main { flex: 1; min-width: 0; }
+.dr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.dr-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1040px) {
+  .hero-ab-grid,
+  .map-section-grid {
+    grid-template-columns: 1fr;
+  }
+  .upload-dropzone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .analytics-main {
+    padding: 16px 14px 40px;
+  }
+}
