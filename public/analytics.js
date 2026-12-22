@@ -132,11 +132,25 @@ function showLogin() {
   $('#an-login-code').focus();
 }
 
+async function ensureXlsxLoaded() {
+  if (typeof window.XLSX !== 'undefined') return;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Spreadsheet parser failed to load. Please check your connection and refresh.'));
+    document.head.appendChild(script);
+  });
+}
+
 async function enterAnalytics() {
   $('#an-login-view').hidden = true;
   $('#an-app-shell').hidden = false;
   populateDistrictSelect();
-  await Promise.all([loadOneDriveConfig(), loadSummary()]);
+  const [cfg] = await Promise.all([loadOneDriveConfig(), loadSummary()]);
+  if (cfg?.url && (!state.summary || state.summary.kpis.total_unique === 0)) {
+    await syncFromOneDrive(true);
+  }
 }
 
 $('#an-login-form').addEventListener('submit', async (e) => {
@@ -333,7 +347,7 @@ function parseWorkbookFile(file) {
   });
 }
 
-async function uploadParsedRows(parsed, { replaceExisting = true, dropDuplicates = true } = {}) {
+async function uploadParsedRows(parsed, { replaceExisting = true, dropDuplicates = true, markOneDriveSynced = false } = {}) {
   const CHUNK_SIZE = 1200;
   let inserted = 0;
   let dropped = 0;
@@ -345,6 +359,7 @@ async function uploadParsedRows(parsed, { replaceExisting = true, dropDuplicates
         rows: parsed.rows,
         replace_existing: replaceExisting,
         drop_duplicates: dropDuplicates,
+        mark_onedrive_synced: markOneDriveSynced,
       }),
     });
     inserted += res.inserted_rows;
@@ -360,6 +375,7 @@ async function uploadParsedRows(parsed, { replaceExisting = true, dropDuplicates
           rows: slice,
           replace_existing: replaceExisting,
           drop_duplicates: dropDuplicates,
+          mark_onedrive_synced: markOneDriveSynced && p === parts - 1,
         }),
       });
       inserted += res.inserted_rows;
@@ -400,7 +416,7 @@ async function handleFilesUpload(fileList) {
       statusEl.className = 'upload-status success';
       statusEl.textContent = `Saved ${inserted.toLocaleString()} unique rows from ${file.name}` +
         (dropped > 0 ? ` (${dropped.toLocaleString()} duplicates dropped)` : '') +
-        (parsed.sheetsUsed.length ? ` — Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
+        (parsed.sheetsUsed.length ? ` | Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
       toast(`Saved ${inserted.toLocaleString()} unique rows (${dropped} duplicates dropped)`, 'success');
     } catch (err) {
       statusEl.className = 'upload-status error';
@@ -421,14 +437,15 @@ async function loadOneDriveConfig() {
   try {
     const cfg = await api('/api/admin/analytics/onedrive-config');
     if (cfg.url) $('#an-onedrive-url').value = cfg.url;
-    if (cfg.last_synced_at) {
-      $('#an-onedrive-status').textContent = 'Live link connected';
+    if (cfg.last_synced_at && cfg.synced_rows > 0) {
+      $('#an-onedrive-status').textContent = `Live link connected (${cfg.synced_rows.toLocaleString()} rows stored)`;
       $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(cfg.last_synced_at)}`;
     } else if (cfg.url) {
-      $('#an-onedrive-status').textContent = 'Link saved — click Sync Now';
+      $('#an-onedrive-status').textContent = 'Link saved. Fetching latest rows...';
     }
+    return cfg;
   } catch {
-    // ignore
+    return null;
   }
 }
 
@@ -439,7 +456,7 @@ $('#an-btn-save-link').addEventListener('click', async () => {
       method: 'PUT',
       body: JSON.stringify({ url }),
     });
-    $('#an-onedrive-status').textContent = url ? 'Link saved — click Sync Now' : 'Link cleared';
+    $('#an-onedrive-status').textContent = url ? 'Link saved. Click Sync Now to load results.' : 'Link cleared';
     if (!url) $('#an-onedrive-last-sync').textContent = '';
     toast(url ? 'OneDrive link saved.' : 'OneDrive link cleared.', 'success');
   } catch (err) {
@@ -461,6 +478,7 @@ async function syncFromOneDrive(silent = false) {
   statusEl.textContent = 'Fetching latest workbook from OneDrive...';
   statusEl.style.color = '';
   try {
+    await ensureXlsxLoaded();
     const res = await fetch('/api/admin/analytics/fetch-onedrive', {
       method: 'POST',
       credentials: 'same-origin',
@@ -481,7 +499,11 @@ async function syncFromOneDrive(silent = false) {
       throw new Error(`Synced "${filename}", but found 0 filled result rows.`);
     }
 
-    const { inserted, dropped } = await uploadParsedRows(parsed, { replaceExisting: true, dropDuplicates: true });
+    const { inserted, dropped } = await uploadParsedRows(parsed, {
+      replaceExisting: true,
+      dropDuplicates: true,
+      markOneDriveSynced: true,
+    });
     statusEl.textContent = `Synced ${inserted.toLocaleString()} unique rows` + (dropped > 0 ? ` (${dropped} duplicates dropped)` : '');
     statusEl.style.color = '#6ee7b7';
     $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(syncedAt)}`;
@@ -490,7 +512,7 @@ async function syncFromOneDrive(silent = false) {
     uploadStatus.className = 'upload-status success';
     uploadStatus.textContent = `OneDrive synced "${filename}": ${inserted.toLocaleString()} unique rows` +
       (dropped > 0 ? ` (${dropped} duplicates dropped)` : '') +
-      (parsed.sheetsUsed.length ? ` — Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
+      (parsed.sheetsUsed.length ? ` | Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
 
     if (!silent) toast(`Synced ${inserted.toLocaleString()} unique rows from OneDrive`, 'success');
     await loadSummary();
@@ -622,7 +644,7 @@ $('#an-btn-drop-dups').addEventListener('click', async () => {
     toast(
       res.dropped_duplicates > 0
         ? `Dropped ${res.dropped_duplicates.toLocaleString()} duplicate rows (${res.remaining_rows.toLocaleString()} unique remain).`
-        : `No duplicates found — all ${res.remaining_rows.toLocaleString()} rows are unique.`,
+        : `No duplicates found. All ${res.remaining_rows.toLocaleString()} rows are unique.`,
       'success'
     );
     await loadSummary();
@@ -644,21 +666,27 @@ $('#an-btn-clear-all').addEventListener('click', async () => {
 });
 
 function renderKPIs(k, t) {
+  const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
   $('#an-kpi-ab').textContent = k.ab_count.toLocaleString();
   $('#an-kpi-ab-pct').textContent = `${k.ab_pct}% of graded`;
+  const ctxEl = $('#an-kpi-ab-context');
+  if (ctxEl) {
+    ctxEl.textContent = graded > 0
+      ? `${k.ab_count.toLocaleString()} combined A and B ICT passes out of ${graded.toLocaleString()} graded students.`
+      : 'A and B results from uploaded sheets, deduplicated by Exam Index, NIC, and Name.';
+  }
   $('#an-kpi-a').textContent = k.a_count.toLocaleString();
   $('#an-kpi-b').textContent = k.b_count.toLocaleString();
   $('#an-kpi-toprank').textContent = k.top_rank_count.toLocaleString();
-  $('#an-rule-hint').textContent = `IR ≤ ${t.max_island_rank} · DR ≤ ${t.max_district_rank} · Maths Z ≥ ${t.min_maths_z_score}`;
+  $('#an-rule-hint').textContent = `IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Maths Z >= ${t.min_maths_z_score}`;
   $('#an-kpi-unique').textContent = k.total_unique.toLocaleString();
   $('#an-kpi-dups').textContent = `${k.duplicates_merged.toLocaleString()} duplicates merged`;
   $('#an-kpi-districts').textContent = `${k.districts_covered} / 25`;
   const csf = k.c_count + k.s_count + k.f_count;
   $('#an-kpi-csf').textContent = csf.toLocaleString();
-  $('#an-kpi-csf-detail').textContent = `C: ${k.c_count} · S: ${k.s_count} · F: ${k.f_count}${k.absent_count ? ` · Absent: ${k.absent_count}` : ''}`;
+  $('#an-kpi-csf-detail').textContent = `C: ${k.c_count} | S: ${k.s_count} | F: ${k.f_count}${k.absent_count ? ` | Absent: ${k.absent_count}` : ''}`;
 
   // Grade distribution bar
-  const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
   const bar = $('#an-grade-bar');
   const legend = $('#an-grade-legend');
   if (graded === 0) {
@@ -723,7 +751,6 @@ function renderSriLankaMap(districts) {
     circle.setAttribute('r', String(r));
     if (v > 0) {
       circle.setAttribute('class', mode === 'top_rank' ? 'sl-pin-circle gold' : 'sl-pin-circle brand');
-      circle.setAttribute('filter', 'url(#pinGlow)');
     } else if (hasData) {
       circle.setAttribute('class', 'sl-pin-circle muted-data');
     } else {
@@ -827,7 +854,7 @@ async function renderDistrictPanel() {
 
   if (!state.selectedDistrict) {
     titleEl.textContent = 'District Leaderboard';
-    subEl.textContent = 'Ranked by A + B passes — click a district to inspect students';
+    subEl.textContent = 'Ranked by A + B passes. Click a district to inspect students.';
     clearBtn.hidden = true;
     statsEl.hidden = true;
     stuWrap.hidden = true;
@@ -973,7 +1000,7 @@ async function loadExplorerRows() {
   if (state.explorerQuery) params.set('q', state.explorerQuery);
 
   const label = state.explorerScope === 'top_rank' ? 'TOP RANK qualifiers' : state.explorerScope === 'ab' ? 'A & B grade passes' : 'all deduplicated results';
-  $('#an-explorer-meta').textContent = `Showing ${label}${state.explorerStream ? ` in ${state.explorerStream}` : ''}${state.explorerDistrict ? ` — ${state.explorerDistrict}` : ''}`;
+  $('#an-explorer-meta').textContent = `Showing ${label}${state.explorerStream ? ` in ${state.explorerStream}` : ''}${state.explorerDistrict ? `, ${state.explorerDistrict}` : ''}`;
 
   const data = await api(`/api/admin/analytics/rows?${params.toString()}`);
   const tbody = $('#an-explorer-tbody');
