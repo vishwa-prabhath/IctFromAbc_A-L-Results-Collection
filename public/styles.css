@@ -2455,22 +2455,26 @@ textarea.text-input {
   align-items: center;
   gap: 8px;
   padding: 12px 9px;
-  border: 1px solid var(--border-strong);
-  border-right: 0;
+  border: 0;
+  outline: none;
   border-radius: 12px 0 0 12px;
   background: var(--surface-elevated);
   color: var(--text);
   font-family: inherit;
   cursor: pointer;
-  box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.45);
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  box-shadow: none;
+  transition: background 0.15s;
 }
 
 .rank-side-tab:hover,
 .rank-side-tab.open,
 .rank-side-tab.is-custom {
-  border-color: var(--brand);
   background: var(--surface-hover);
+}
+
+.rank-side-tab:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: -2px;
 }
 
 .rank-side-tab-label {
@@ -2484,10 +2488,9 @@ textarea.text-input {
 }
 
 .rank-side-tab-pill {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--gold-soft);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
   color: var(--gold);
   font-size: 11px;
   font-weight: 700;
@@ -2703,7 +2706,6 @@ textarea.text-input {
     right: 16px;
     transform: none;
     flex-direction: row;
-    border-right: 1px solid var(--border-strong);
     border-radius: 999px;
     padding: 8px 12px;
   }
