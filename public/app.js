@@ -659,7 +659,7 @@ async function saveDrawer(statusOverride, openNext) {
     });
 
     if (res.duplicate_index_warning) {
-      toast('Saved with duplicate Index warning — flagged for Admin QA.', 'info');
+      toast('Saved with duplicate Index warning. Flagged for Admin QA.', 'info');
     } else {
       toast(
         statusOverride === 'unreachable'
@@ -818,7 +818,7 @@ async function loadAdminBatches() {
   state.adminBatches = batchRes.batches || [];
 
   const opOptions = (selectedId) =>
-    `<option value="">— Unassigned —</option>` +
+    `<option value="">Unassigned</option>` +
     state.adminOperators
       .map(
         (o) =>
@@ -898,7 +898,7 @@ $('#csv-import-input').addEventListener('change', async (e) => {
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || 'Import failed');
     toast(
-      `Imported ${data.imported_students.toLocaleString()} students across ${data.imported_batches} batches (all unassigned — ready to assign manually).`,
+      `Imported ${data.imported_students.toLocaleString()} students across ${data.imported_batches} batches (unassigned until you assign them).`,
       'success'
     );
     await loadAdminBatches();
