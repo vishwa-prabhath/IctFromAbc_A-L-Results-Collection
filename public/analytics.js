@@ -136,7 +136,7 @@ async function enterAnalytics() {
   $('#an-login-view').hidden = true;
   $('#an-app-shell').hidden = false;
   populateDistrictSelect();
-  await loadSummary();
+  await Promise.all([loadOneDriveConfig(), loadSummary()]);
 }
 
 $('#an-login-form').addEventListener('submit', async (e) => {
@@ -232,96 +232,98 @@ function detectStreamFromSheet(sheetName, filename) {
   return '';
 }
 
+function parseArrayBufferWorkbook(arrayBuffer, filename) {
+  if (typeof window.XLSX === 'undefined') {
+    throw new Error('Spreadsheet parser failed to load. Please refresh the page.');
+  }
+  const data = new Uint8Array(arrayBuffer);
+  const wb = window.XLSX.read(data, { type: 'array', cellDates: false });
+  const extracted = [];
+  const sheetsUsed = [];
+  const sheetsSkipped = [];
+
+  for (const sheetName of wb.SheetNames) {
+    const normName = sheetName.trim().toLowerCase();
+    if (SKIP_SHEETS.has(normName)) {
+      sheetsSkipped.push(sheetName);
+      continue;
+    }
+    const ws = wb.Sheets[sheetName];
+    const aoa = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    if (!aoa || aoa.length < 2) continue;
+
+    let headerRowIdx = -1;
+    let colMap = {};
+    for (let r = 0; r < Math.min(10, aoa.length); r++) {
+      const candidate = {};
+      let matches = 0;
+      const row = aoa[r] || [];
+      for (let c = 0; c < row.length; c++) {
+        const key = matchColumnKey(row[c]);
+        if (key && !(key in candidate)) {
+          candidate[key] = c;
+          matches++;
+        }
+      }
+      if (matches >= 3 && ('name' in candidate || 'exam_index' in candidate || 'ict_grade' in candidate || 'nic' in candidate)) {
+        headerRowIdx = r;
+        colMap = candidate;
+        break;
+      }
+    }
+
+    if (headerRowIdx === -1) {
+      sheetsSkipped.push(sheetName);
+      continue;
+    }
+
+    const fallbackStream = detectStreamFromSheet(sheetName, filename);
+    let sheetRows = 0;
+    for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+      const arr = aoa[r] || [];
+      const get = (k) => (k in colMap ? cellStr(arr[colMap[k]]) : '');
+      let name = get('name');
+      if (!name) {
+        name = [get('first_name'), get('last_name')].filter(Boolean).join(' ').trim();
+      }
+      const nic = get('nic');
+      const examIndex = get('exam_index');
+      const ictGrade = get('ict_grade');
+      const district = get('district');
+      const zScore = get('z_score');
+
+      if (!name && !nic && !examIndex && !ictGrade) continue;
+
+      extracted.push({
+        sheet_name: sheetName,
+        stream: get('stream') || fallbackStream,
+        name,
+        nic,
+        exam_index: examIndex,
+        ict_grade: ictGrade,
+        subject_1: get('subject_1'),
+        mark_1: get('mark_1'),
+        subject_2: get('subject_2'),
+        mark_2: get('mark_2'),
+        island_rank: get('island_rank'),
+        district_rank: get('district_rank'),
+        district,
+        z_score: zScore,
+      });
+      sheetRows++;
+    }
+    if (sheetRows > 0) sheetsUsed.push(`${sheetName} (${sheetRows})`);
+  }
+
+  return { filename, rows: extracted, sheetsUsed, sheetsSkipped };
+}
+
 function parseWorkbookFile(file) {
   return new Promise((resolve, reject) => {
-    if (typeof window.XLSX === 'undefined') {
-      return reject(new Error('Spreadsheet parser failed to load. Please refresh the page.'));
-    }
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        const data = new Uint8Array(ev.target.result);
-        const wb = window.XLSX.read(data, { type: 'array', cellDates: false });
-        const extracted = [];
-        const sheetsUsed = [];
-        const sheetsSkipped = [];
-
-        for (const sheetName of wb.SheetNames) {
-          const normName = sheetName.trim().toLowerCase();
-          if (SKIP_SHEETS.has(normName)) {
-            sheetsSkipped.push(sheetName);
-            continue;
-          }
-          const ws = wb.Sheets[sheetName];
-          const aoa = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          if (!aoa || aoa.length < 2) continue;
-
-          // Find header row within first 10 rows (in case of title rows)
-          let headerRowIdx = -1;
-          let colMap = {};
-          for (let r = 0; r < Math.min(10, aoa.length); r++) {
-            const candidate = {};
-            let matches = 0;
-            const row = aoa[r] || [];
-            for (let c = 0; c < row.length; c++) {
-              const key = matchColumnKey(row[c]);
-              if (key && !(key in candidate)) {
-                candidate[key] = c;
-                matches++;
-              }
-            }
-            if (matches >= 3 && ('name' in candidate || 'exam_index' in candidate || 'ict_grade' in candidate || 'nic' in candidate)) {
-              headerRowIdx = r;
-              colMap = candidate;
-              break;
-            }
-          }
-
-          if (headerRowIdx === -1) {
-            sheetsSkipped.push(sheetName);
-            continue;
-          }
-
-          const fallbackStream = detectStreamFromSheet(sheetName, file.name);
-          let sheetRows = 0;
-          for (let r = headerRowIdx + 1; r < aoa.length; r++) {
-            const arr = aoa[r] || [];
-            const get = (k) => (k in colMap ? cellStr(arr[colMap[k]]) : '');
-            let name = get('name');
-            if (!name) {
-              name = [get('first_name'), get('last_name')].filter(Boolean).join(' ').trim();
-            }
-            const nic = get('nic');
-            const examIndex = get('exam_index');
-            const ictGrade = get('ict_grade');
-            const district = get('district');
-            const zScore = get('z_score');
-
-            // Skip completely blank or formula-error-only rows
-            if (!name && !nic && !examIndex && !ictGrade) continue;
-
-            extracted.push({
-              sheet_name: sheetName,
-              stream: get('stream') || fallbackStream,
-              name,
-              nic,
-              exam_index: examIndex,
-              ict_grade: ictGrade,
-              subject_1: get('subject_1'),
-              mark_1: get('mark_1'),
-              subject_2: get('subject_2'),
-              mark_2: get('mark_2'),
-              island_rank: get('island_rank'),
-              district_rank: get('district_rank'),
-              district,
-              z_score: zScore,
-            });
-            sheetRows++;
-          }
-          if (sheetRows > 0) sheetsUsed.push(`${sheetName} (${sheetRows})`);
-        }
-
-        resolve({ filename: file.name, rows: extracted, sheetsUsed, sheetsSkipped });
+        resolve(parseArrayBufferWorkbook(ev.target.result, file.name));
       } catch (err) {
         reject(new Error(`Could not parse "${file.name}": ${err.message}`));
       }
@@ -329,6 +331,42 @@ function parseWorkbookFile(file) {
     reader.onerror = () => reject(new Error(`Failed to read "${file.name}"`));
     reader.readAsArrayBuffer(file);
   });
+}
+
+async function uploadParsedRows(parsed, { replaceExisting = true, dropDuplicates = true } = {}) {
+  const CHUNK_SIZE = 1200;
+  let inserted = 0;
+  let dropped = 0;
+  if (parsed.rows.length <= CHUNK_SIZE) {
+    const res = await api('/api/admin/analytics/upload', {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: parsed.filename,
+        rows: parsed.rows,
+        replace_existing: replaceExisting,
+        drop_duplicates: dropDuplicates,
+      }),
+    });
+    inserted += res.inserted_rows;
+    dropped += res.dropped_duplicates || 0;
+  } else {
+    const parts = Math.ceil(parsed.rows.length / CHUNK_SIZE);
+    for (let p = 0; p < parts; p++) {
+      const slice = parsed.rows.slice(p * CHUNK_SIZE, (p + 1) * CHUNK_SIZE);
+      const res = await api('/api/admin/analytics/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename: `${parsed.filename} (part ${p + 1}/${parts})`,
+          rows: slice,
+          replace_existing: replaceExisting,
+          drop_duplicates: dropDuplicates,
+        }),
+      });
+      inserted += res.inserted_rows;
+      dropped += res.dropped_duplicates || 0;
+    }
+  }
+  return { inserted, dropped };
 }
 
 async function handleFilesUpload(fileList) {
@@ -355,35 +393,15 @@ async function handleFilesUpload(fileList) {
         continue;
       }
 
-      statusEl.textContent = `Uploading ${parsed.rows.length.toLocaleString()} rows from ${file.name}...`;
-      // Chunk large files (> 1200 rows) to stay comfortably under Vercel's 4.5 MB body limit
-      const CHUNK_SIZE = 1200;
-      if (parsed.rows.length <= CHUNK_SIZE) {
-        const res = await api('/api/admin/analytics/upload', {
-          method: 'POST',
-          body: JSON.stringify({ filename: parsed.filename, rows: parsed.rows }),
-        });
-        totalInserted += res.inserted_rows;
-      } else {
-        const parts = Math.ceil(parsed.rows.length / CHUNK_SIZE);
-        for (let p = 0; p < parts; p++) {
-          const slice = parsed.rows.slice(p * CHUNK_SIZE, (p + 1) * CHUNK_SIZE);
-          statusEl.textContent = `Uploading ${file.name} (part ${p + 1}/${parts})...`;
-          const res = await api('/api/admin/analytics/upload', {
-            method: 'POST',
-            body: JSON.stringify({
-              filename: `${parsed.filename} (part ${p + 1}/${parts})`,
-              rows: slice,
-            }),
-          });
-          totalInserted += res.inserted_rows;
-        }
-      }
+      statusEl.textContent = `Uploading ${parsed.rows.length.toLocaleString()} rows from ${file.name} (dropping duplicates)...`;
+      const { inserted, dropped } = await uploadParsedRows(parsed, { replaceExisting: true, dropDuplicates: true });
+      totalInserted += inserted;
 
       statusEl.className = 'upload-status success';
-      statusEl.textContent = `Uploaded ${parsed.rows.length.toLocaleString()} rows from ${file.name}` +
+      statusEl.textContent = `Saved ${inserted.toLocaleString()} unique rows from ${file.name}` +
+        (dropped > 0 ? ` (${dropped.toLocaleString()} duplicates dropped)` : '') +
         (parsed.sheetsUsed.length ? ` — Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
-      toast(`Imported ${parsed.rows.length.toLocaleString()} rows from ${file.name}`, 'success');
+      toast(`Saved ${inserted.toLocaleString()} unique rows (${dropped} duplicates dropped)`, 'success');
     } catch (err) {
       statusEl.className = 'upload-status error';
       statusEl.textContent = err.message;
@@ -395,6 +413,116 @@ async function handleFilesUpload(fileList) {
     await loadSummary();
   }
 }
+
+// --- Live OneDrive Sync ---
+let autoSyncTimer = null;
+
+async function loadOneDriveConfig() {
+  try {
+    const cfg = await api('/api/admin/analytics/onedrive-config');
+    if (cfg.url) $('#an-onedrive-url').value = cfg.url;
+    if (cfg.last_synced_at) {
+      $('#an-onedrive-status').textContent = 'Live link connected';
+      $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(cfg.last_synced_at)}`;
+    } else if (cfg.url) {
+      $('#an-onedrive-status').textContent = 'Link saved — click Sync Now';
+    }
+  } catch {
+    // ignore
+  }
+}
+
+$('#an-btn-save-link').addEventListener('click', async () => {
+  const url = $('#an-onedrive-url').value.trim();
+  try {
+    await api('/api/admin/analytics/onedrive-config', {
+      method: 'PUT',
+      body: JSON.stringify({ url }),
+    });
+    $('#an-onedrive-status').textContent = url ? 'Link saved — click Sync Now' : 'Link cleared';
+    if (!url) $('#an-onedrive-last-sync').textContent = '';
+    toast(url ? 'OneDrive link saved.' : 'OneDrive link cleared.', 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+async function syncFromOneDrive(silent = false) {
+  const url = $('#an-onedrive-url').value.trim();
+  const btn = $('#an-btn-sync-now');
+  const statusEl = $('#an-onedrive-status');
+  const uploadStatus = $('#an-upload-status');
+  if (!url) {
+    if (!silent) toast('Paste your OneDrive share link first.', 'error');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+  statusEl.textContent = 'Fetching latest workbook from OneDrive...';
+  statusEl.style.color = '';
+  try {
+    const res = await fetch('/api/admin/analytics/fetch-onedrive', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error || `Sync failed (${res.status})`);
+    }
+    const rawName = res.headers.get('X-Synced-Filename');
+    const filename = rawName ? decodeURIComponent(rawName) : 'OneDrive Live Sync.xlsx';
+    const syncedAt = res.headers.get('X-Synced-At') || new Date().toISOString();
+    const arrayBuffer = await res.arrayBuffer();
+
+    const parsed = parseArrayBufferWorkbook(arrayBuffer, filename);
+    if (parsed.rows.length === 0) {
+      throw new Error(`Synced "${filename}", but found 0 filled result rows.`);
+    }
+
+    const { inserted, dropped } = await uploadParsedRows(parsed, { replaceExisting: true, dropDuplicates: true });
+    statusEl.textContent = `Synced ${inserted.toLocaleString()} unique rows` + (dropped > 0 ? ` (${dropped} duplicates dropped)` : '');
+    statusEl.style.color = '#6ee7b7';
+    $('#an-onedrive-last-sync').textContent = `Last synced: ${fmtDate(syncedAt)}`;
+
+    uploadStatus.hidden = false;
+    uploadStatus.className = 'upload-status success';
+    uploadStatus.textContent = `OneDrive synced "${filename}": ${inserted.toLocaleString()} unique rows` +
+      (dropped > 0 ? ` (${dropped} duplicates dropped)` : '') +
+      (parsed.sheetsUsed.length ? ` — Sheets: ${parsed.sheetsUsed.join(', ')}` : '');
+
+    if (!silent) toast(`Synced ${inserted.toLocaleString()} unique rows from OneDrive`, 'success');
+    await loadSummary();
+  } catch (err) {
+    statusEl.textContent = err.message;
+    statusEl.style.color = '#fca5a5';
+    if (!silent) toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sync Now';
+  }
+}
+
+$('#an-btn-sync-now').addEventListener('click', () => syncFromOneDrive(false));
+
+$('#an-autosync-toggle').addEventListener('change', (e) => {
+  if (autoSyncTimer) {
+    clearInterval(autoSyncTimer);
+    autoSyncTimer = null;
+  }
+  if (e.target.checked) {
+    if (!$('#an-onedrive-url').value.trim()) {
+      e.target.checked = false;
+      toast('Paste and save your OneDrive link before enabling Auto-Sync.', 'error');
+      return;
+    }
+    toast('Auto-Sync enabled (every 5 minutes while this tab is open).', 'success');
+    autoSyncTimer = setInterval(() => syncFromOneDrive(true), 5 * 60 * 1000);
+  } else {
+    toast('Auto-Sync paused.', 'info');
+  }
+});
 
 // Dropzone wiring
 const dz = $('#an-dropzone');
@@ -482,6 +610,21 @@ $('#an-uploads-list').addEventListener('click', async (e) => {
   try {
     await api(`/api/admin/analytics/uploads/${id}`, { method: 'DELETE' });
     toast('Removed uploaded file.', 'success');
+    await loadSummary();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+$('#an-btn-drop-dups').addEventListener('click', async () => {
+  try {
+    const res = await api('/api/admin/analytics/deduplicate', { method: 'POST' });
+    toast(
+      res.dropped_duplicates > 0
+        ? `Dropped ${res.dropped_duplicates.toLocaleString()} duplicate rows (${res.remaining_rows.toLocaleString()} unique remain).`
+        : `No duplicates found — all ${res.remaining_rows.toLocaleString()} rows are unique.`,
+      'success'
+    );
     await loadSummary();
   } catch (err) {
     toast(err.message, 'error');
