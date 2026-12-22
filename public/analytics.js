@@ -47,7 +47,8 @@ const SKIP_SHEETS = new Set(['top rank', 'toprank', 'settings', 'setting', 'summ
 
 const state = {
   summary: null,
-  mapMode: 'ab', // 'ab' | 'top_rank' | 'total'
+  mapMode: 'ab', // 'ab' | 'top_rank'
+  lastCounterValue: 0,
   calloutDistrict: '', // focused district shown in floating callout card
   selectedDistrict: '', // district opened in detail panel
   explorerScope: 'top_rank',
@@ -742,27 +743,82 @@ $('#an-uploads-list').addEventListener('click', async (e) => {
   }
 });
 
-function renderHeroKPIs(k, t, topRows, uploads) {
-  const srcName = uploads[0]?.filename ? ` from ${uploads[0].filename}` : '';
-  $('#an-hero-sub').textContent = k.total_unique > 0
-    ? `${k.ab_count.toLocaleString()} combined A and B passes across ${k.districts_covered} Sri Lanka districts${srcName}.`
-    : 'Sync your OneDrive sheet or upload a workbook to view A and B counts, TOP RANK qualifiers, and district pins.';
+let counterRaf = null;
 
-  $('#an-kpi-ab').textContent = k.ab_count > 0 ? `+${k.ab_count.toLocaleString()}` : '0';
-  $('#an-kpi-ab-sub').textContent = `A: ${k.a_count} | B: ${k.b_count} (${k.ab_pct}% of graded)`;
-  $('#an-kpi-toprank').textContent = k.top_rank_count.toLocaleString();
-  $('#an-rule-hint').textContent = `IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Z >= ${t.min_maths_z_score}`;
-  $('#an-kpi-districts').textContent = `${k.districts_covered} / 25`;
-  $('#an-kpi-dups').textContent = `${k.duplicates_merged.toLocaleString()} duplicates dropped`;
-
-  const bestRow = [...topRows].find((r) => r.island_rank !== null && r.island_rank >= 1);
-  if (bestRow) {
-    $('#an-kpi-best-ir').textContent = `#${bestRow.island_rank}`;
-    $('#an-kpi-best-sub').textContent = `${bestRow.name || 'Top Student'} (${bestRow.district || 'LK'}, ${bestRow.stream || 'A/L'})`;
-  } else {
-    $('#an-kpi-best-ir').textContent = '-';
-    $('#an-kpi-best-sub').textContent = 'No ranked entries yet';
+function animateCounterValue(el, fromVal, toVal, suffix = '') {
+  if (counterRaf) cancelAnimationFrame(counterRaf);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || fromVal === toVal) {
+    el.textContent = `${toVal.toLocaleString()}${suffix}`;
+    return;
   }
+  const start = performance.now();
+  const duration = 650;
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = Math.round(fromVal + (toVal - fromVal) * eased);
+    el.textContent = `${current.toLocaleString()}${suffix}`;
+    if (t < 1) {
+      counterRaf = requestAnimationFrame(tick);
+    } else {
+      counterRaf = null;
+    }
+  }
+  counterRaf = requestAnimationFrame(tick);
+}
+
+function updateCounterShowcase(animateFromCurrent = true) {
+  if (!state.summary) return;
+  const k = state.summary.kpis;
+  const t = state.summary.thresholds;
+  const topRows = state.summary.top_rank_rows || [];
+  const isAB = state.mapMode === 'ab';
+  const col = $('#an-counter-col');
+  const numEl = $('#an-hero-counter');
+  const subEl = $('#an-hero-counter-sub');
+  const secVal = $('#an-kpi-secondary');
+  const secLbl = $('#an-kpi-secondary-lbl');
+
+  col.dataset.mode = isAB ? 'ab' : 'top_rank';
+  $$('#an-sliding-switch .an-switch-opt').forEach((btn) => {
+    const active = btn.dataset.switch === col.dataset.mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const targetVal = isAB ? k.ab_count : k.top_rank_count;
+  const suffix = isAB && targetVal > 0 ? '+' : '';
+  const startVal = animateFromCurrent ? state.lastCounterValue : 0;
+
+  // One-shot upward slide animation on counter change
+  numEl.classList.remove('slide-in');
+  void numEl.offsetWidth;
+  numEl.classList.add('slide-in');
+  animateCounterValue(numEl, startVal, targetVal, suffix);
+  state.lastCounterValue = targetVal;
+
+  subEl.textContent = isAB
+    ? `Combined A and B ICT passes (A: ${k.a_count} | B: ${k.b_count} | ${k.ab_pct}% of graded)`
+    : `TOP RANK qualifiers (IR <= ${t.max_island_rank} | DR <= ${t.max_district_rank} | Maths Z >= ${t.min_maths_z_score})`;
+
+  $('#an-kpi-districts').textContent = `${k.districts_covered} / 25`;
+  const bestRow = [...topRows].find((r) => r.island_rank !== null && r.island_rank >= 1);
+  $('#an-kpi-best-ir').textContent = bestRow ? `#${bestRow.island_rank}` : '-';
+
+  if (isAB) {
+    secVal.textContent = k.top_rank_count.toLocaleString();
+    secVal.className = 'an-mm-val gold';
+    secLbl.textContent = 'TOP RANK';
+  } else {
+    secVal.textContent = k.ab_count > 0 ? `${k.ab_count.toLocaleString()}+` : '0';
+    secVal.className = 'an-mm-val coral';
+    secLbl.textContent = 'A + B Passes';
+  }
+}
+
+function renderHeroKPIs(k, t, topRows) {
+  updateCounterShowcase(state.lastCounterValue > 0);
 
   // Grade distribution bar
   const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
@@ -770,7 +826,7 @@ function renderHeroKPIs(k, t, topRows, uploads) {
   const legend = $('#an-grade-legend');
   if (graded === 0) {
     bar.innerHTML = '<div class="gb-empty"></div>';
-    legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Upload or sync result sheets to see A / B / C / S / F breakdown.</span>';
+    legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Upload or sync result sheets to see grade breakdown.</span>';
     return;
   }
   const segs = [
@@ -922,13 +978,28 @@ function updateCalloutCard(d, topRows) {
   line.removeAttribute('hidden');
 }
 
-$('#an-map-mode-pills').addEventListener('click', (e) => {
-  const btn = e.target.closest('.pill');
-  if (!btn) return;
-  $$('#an-map-mode-pills .pill').forEach((p) => p.classList.remove('active'));
-  btn.classList.add('active');
-  state.mapMode = btn.dataset.mode;
+function switchShowcaseMode(mode) {
+  if (state.mapMode === mode) return;
+  state.mapMode = mode;
+  // One-shot pulse lift on the triple-chevron dial
+  const dial = $('#an-chevron-dial');
+  if (dial) {
+    dial.classList.remove('dial-kick');
+    void dial.offsetWidth;
+    dial.classList.add('dial-kick');
+  }
+  updateCounterShowcase(true);
   if (state.summary) renderSriLankaMap(state.summary.districts || [], state.summary.top_rank_rows || []);
+}
+
+$('#an-sliding-switch').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-switch]');
+  if (!btn) return;
+  switchShowcaseMode(btn.dataset.switch);
+});
+
+$('#an-chevron-dial').addEventListener('click', () => {
+  switchShowcaseMode(state.mapMode === 'ab' ? 'top_rank' : 'ab');
 });
 
 $('#an-hero-district-select').addEventListener('change', (e) => {
