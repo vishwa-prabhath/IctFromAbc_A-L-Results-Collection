@@ -691,30 +691,32 @@ $('#an-uploads-list').addEventListener('click', async (e) => {
 
 let counterRaf = null;
 
-function animateCounterValue(el, fromVal, toVal, suffix = '') {
+function animateCounterValue(el, toVal, suffix = '') {
   if (counterRaf) cancelAnimationFrame(counterRaf);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || fromVal === toVal) {
+  if (reduced || toVal <= 0) {
     el.textContent = `${toVal.toLocaleString()}${suffix}`;
     return;
   }
+  el.textContent = `0${suffix}`;
   const start = performance.now();
-  const duration = 650;
+  const duration = 950;
   function tick(now) {
     const t = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3);
-    const current = Math.round(fromVal + (toVal - fromVal) * eased);
+    const current = Math.round(toVal * eased);
     el.textContent = `${current.toLocaleString()}${suffix}`;
     if (t < 1) {
       counterRaf = requestAnimationFrame(tick);
     } else {
+      el.textContent = `${toVal.toLocaleString()}${suffix}`;
       counterRaf = null;
     }
   }
   counterRaf = requestAnimationFrame(tick);
 }
 
-function updateCounterShowcase(animateFromCurrent = true) {
+function updateCounterShowcase() {
   if (!state.summary) return;
   const k = state.summary.kpis;
   const t = state.summary.thresholds;
@@ -735,13 +737,12 @@ function updateCounterShowcase(animateFromCurrent = true) {
 
   const targetVal = isAB ? k.ab_count : k.top_rank_count;
   const suffix = isAB && targetVal > 0 ? '+' : '';
-  const startVal = animateFromCurrent ? state.lastCounterValue : 0;
 
-  // One-shot upward slide animation on counter change
+  // One-shot upward slide-in + gradual 0 -> target count-up on every switch
   numEl.classList.remove('slide-in');
   void numEl.offsetWidth;
   numEl.classList.add('slide-in');
-  animateCounterValue(numEl, startVal, targetVal, suffix);
+  animateCounterValue(numEl, targetVal, suffix);
   state.lastCounterValue = targetVal;
 
   subEl.textContent = isAB
