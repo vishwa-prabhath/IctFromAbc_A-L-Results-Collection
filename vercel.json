@@ -6,6 +6,10 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/analytics",
+      "destination": "/analytics.html"
+    },
+    {
       "source": "/",
       "destination": "/index.html"
     }
