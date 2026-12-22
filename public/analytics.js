@@ -53,6 +53,12 @@ const state = {
   explorerStream: '',
   explorerDistrict: '',
   explorerQuery: '',
+  explorerGrade: '',
+  explorerMaxIr: '',
+  explorerMaxDr: '',
+  explorerMinZ: '',
+  explorerSubject: '',
+  explorerSort: 'island_rank',
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -767,25 +773,22 @@ function updateCounterShowcase() {
 function renderHeroKPIs(k, t, topRows) {
   updateCounterShowcase(state.lastCounterValue > 0);
 
-  // Grade distribution bar
-  const graded = k.a_count + k.b_count + k.c_count + k.s_count + k.f_count;
+  // Grade distribution bar (A & B only)
+  const abTotal = k.a_count + k.b_count;
   const bar = $('#an-grade-bar');
   const legend = $('#an-grade-legend');
-  if (graded === 0) {
+  if (abTotal === 0) {
     bar.innerHTML = '<div class="gb-empty"></div>';
-    legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Upload or sync result sheets to see grade breakdown.</span>';
+    legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Upload or sync result sheets to see A &amp; B breakdown.</span>';
     return;
   }
   const segs = [
     { key: 'A', val: k.a_count, cls: 'gb-a' },
     { key: 'B', val: k.b_count, cls: 'gb-b' },
-    { key: 'C', val: k.c_count, cls: 'gb-c' },
-    { key: 'S', val: k.s_count, cls: 'gb-s' },
-    { key: 'F', val: k.f_count, cls: 'gb-f' },
   ];
   bar.innerHTML = segs
     .filter((s) => s.val > 0)
-    .map((s) => `<div class="gb-seg ${s.cls}" style="width:${(s.val / graded) * 100}%" title="${s.key}: ${s.val}"></div>`)
+    .map((s) => `<div class="gb-seg ${s.cls}" style="width:${(s.val / abTotal) * 100}%" title="${s.key}: ${s.val}"></div>`)
     .join('');
   legend.innerHTML = segs
     .map((s) => `<span class="gb-leg"><span class="gb-dot ${s.cls}"></span>${s.key}: <strong class="mono">${s.val}</strong></span>`)
@@ -938,16 +941,138 @@ function renderStreamTable(streams) {
 }
 
 // --- Explorer Table ---
-async function loadExplorerRows() {
-  const params = new URLSearchParams({ limit: '300' });
+const SORT_LABELS = {
+  island_rank: 'Island Rank',
+  district_rank: 'District Rank',
+  z_score: 'Z-Score',
+  ict_grade: 'ICT Grade',
+  name: 'Name (A-Z)',
+};
+
+function buildExplorerParams(includeLimit = true) {
+  const params = new URLSearchParams();
+  if (includeLimit) params.set('limit', '300');
   if (state.explorerScope === 'top_rank') params.set('top_rank', '1');
-  if (state.explorerScope === 'ab') params.set('grade', 'AB');
+  if (state.explorerGrade) {
+    params.set('grade', state.explorerGrade);
+  } else if (state.explorerScope === 'ab') {
+    params.set('grade', 'AB');
+  }
   if (state.explorerStream) params.set('stream', state.explorerStream);
   if (state.explorerDistrict) params.set('district', state.explorerDistrict);
   if (state.explorerQuery) params.set('q', state.explorerQuery);
+  if (state.explorerMaxIr) params.set('max_ir', state.explorerMaxIr);
+  if (state.explorerMaxDr) params.set('max_dr', state.explorerMaxDr);
+  if (state.explorerMinZ) params.set('min_z', state.explorerMinZ);
+  if (state.explorerSubject) params.set('subject', state.explorerSubject);
+  if (state.explorerSort && state.explorerSort !== 'island_rank') params.set('sort', state.explorerSort);
+  return params;
+}
+
+function updateActiveFilterUI() {
+  const chips = [];
+  let advCount = 0;
+
+  if (state.explorerStream) chips.push({ key: 'stream', label: `Stream: ${state.explorerStream}` });
+  if (state.explorerDistrict) chips.push({ key: 'district', label: `District: ${state.explorerDistrict}` });
+  if (state.explorerGrade) {
+    advCount++;
+    const gLabel = state.explorerGrade === 'AB' ? 'A & B' : state.explorerGrade === 'ABSENT' ? 'Absent' : state.explorerGrade;
+    chips.push({ key: 'grade', label: `ICT: ${gLabel}` });
+  }
+  if (state.explorerMaxIr) {
+    advCount++;
+    chips.push({ key: 'max_ir', label: `IR <= ${state.explorerMaxIr}` });
+  }
+  if (state.explorerMaxDr) {
+    advCount++;
+    chips.push({ key: 'max_dr', label: `DR <= ${state.explorerMaxDr}` });
+  }
+  if (state.explorerMinZ) {
+    advCount++;
+    chips.push({ key: 'min_z', label: `Z >= ${state.explorerMinZ}` });
+  }
+  if (state.explorerSubject) {
+    advCount++;
+    chips.push({ key: 'subject', label: `Subject: ${state.explorerSubject}` });
+  }
+  if (state.explorerSort && state.explorerSort !== 'island_rank') {
+    advCount++;
+    chips.push({ key: 'sort', label: `Sort: ${SORT_LABELS[state.explorerSort] || state.explorerSort}` });
+  }
+  if (state.explorerQuery) chips.push({ key: 'q', label: `Search: "${state.explorerQuery}"` });
+
+  const badge = $('#an-filter-badge');
+  const toggleBtn = $('#an-btn-toggle-filters');
+  if (badge && toggleBtn) {
+    badge.textContent = String(advCount);
+    badge.hidden = advCount === 0;
+    toggleBtn.classList.toggle('has-active', advCount > 0);
+  }
+
+  const bar = $('#an-active-filters');
+  if (!bar) return;
+  if (chips.length === 0) {
+    bar.hidden = true;
+    bar.innerHTML = '';
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML =
+    chips
+      .map(
+        (c) =>
+          `<span class="active-filter-chip">${esc(c.label)}<button type="button" class="active-filter-remove" data-clear-filter="${esc(c.key)}" aria-label="Remove ${esc(c.label)}">&times;</button></span>`
+      )
+      .join('') +
+    '<button type="button" class="active-filter-clear-all" id="an-chip-clear-all">Clear all</button>';
+}
+
+function syncFilterInputsFromState() {
+  $$('#an-explorer-scope-pills .pill').forEach((p) => {
+    p.classList.toggle('active', p.dataset.scope === state.explorerScope);
+  });
+  $$('#an-stream-pills .pill').forEach((p) => {
+    p.classList.toggle('active', p.dataset.stream === state.explorerStream);
+  });
+  if ($('#an-district-filter')) $('#an-district-filter').value = state.explorerDistrict;
+  if ($('#an-search')) $('#an-search').value = state.explorerQuery;
+  if ($('#an-grade-filter')) $('#an-grade-filter').value = state.explorerGrade;
+  if ($('#an-max-ir-filter')) $('#an-max-ir-filter').value = state.explorerMaxIr;
+  if ($('#an-max-dr-filter')) $('#an-max-dr-filter').value = state.explorerMaxDr;
+  if ($('#an-min-z-filter')) $('#an-min-z-filter').value = state.explorerMinZ;
+  if ($('#an-subject-filter')) $('#an-subject-filter').value = state.explorerSubject;
+  if ($('#an-sort-filter')) $('#an-sort-filter').value = state.explorerSort;
+}
+
+async function resetAllExplorerFilters() {
+  state.explorerStream = '';
+  state.explorerDistrict = '';
+  state.explorerQuery = '';
+  state.explorerGrade = '';
+  state.explorerMaxIr = '';
+  state.explorerMaxDr = '';
+  state.explorerMinZ = '';
+  state.explorerSubject = '';
+  state.explorerSort = 'island_rank';
+  syncFilterInputsFromState();
+  await loadExplorerRows();
+}
+
+async function loadExplorerRows() {
+  const params = buildExplorerParams(true);
+  updateActiveFilterUI();
 
   const label = state.explorerScope === 'top_rank' ? 'TOP RANK qualifiers' : state.explorerScope === 'ab' ? 'A & B grade passes' : 'all deduplicated results';
-  $('#an-explorer-meta').textContent = `Showing ${label}${state.explorerStream ? ` in ${state.explorerStream}` : ''}${state.explorerDistrict ? `, ${state.explorerDistrict}` : ''}`;
+  const extras = [];
+  if (state.explorerStream) extras.push(state.explorerStream);
+  if (state.explorerDistrict) extras.push(state.explorerDistrict);
+  if (state.explorerGrade) extras.push(`ICT ${state.explorerGrade === 'AB' ? 'A & B' : state.explorerGrade}`);
+  if (state.explorerMaxIr) extras.push(`IR <= ${state.explorerMaxIr}`);
+  if (state.explorerMaxDr) extras.push(`DR <= ${state.explorerMaxDr}`);
+  if (state.explorerMinZ) extras.push(`Z >= ${state.explorerMinZ}`);
+  if (state.explorerSubject) extras.push(`Subject: ${state.explorerSubject}`);
+  $('#an-explorer-meta').textContent = `Showing ${label}${extras.length ? ` (${extras.join(' | ')})` : ''}`;
 
   const data = await api(`/api/admin/analytics/rows?${params.toString()}`);
   const tbody = $('#an-explorer-tbody');
@@ -983,6 +1108,10 @@ $('#an-explorer-scope-pills').addEventListener('click', async (e) => {
   $$('#an-explorer-scope-pills .pill').forEach((p) => p.classList.remove('active'));
   btn.classList.add('active');
   state.explorerScope = btn.dataset.scope;
+  if (state.explorerScope === 'ab' && state.explorerGrade && !['A', 'B', 'AB'].includes(state.explorerGrade)) {
+    state.explorerGrade = '';
+    if ($('#an-grade-filter')) $('#an-grade-filter').value = '';
+  }
   await loadExplorerRows();
 });
 
@@ -1007,6 +1136,91 @@ $('#an-search').addEventListener('input', (e) => {
     state.explorerQuery = e.target.value.trim();
     await loadExplorerRows();
   }, 220);
+});
+
+$('#an-btn-toggle-filters').addEventListener('click', () => {
+  const panel = $('#an-advanced-filters');
+  const btn = $('#an-btn-toggle-filters');
+  const nextHidden = !panel.hidden;
+  panel.hidden = nextHidden;
+  btn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+  btn.classList.toggle('active', !nextHidden);
+});
+
+$('#an-grade-filter').addEventListener('change', async (e) => {
+  state.explorerGrade = e.target.value;
+  if (state.explorerGrade && !['A', 'B', 'AB'].includes(state.explorerGrade) && state.explorerScope === 'ab') {
+    state.explorerScope = 'all';
+    syncFilterInputsFromState();
+  }
+  await loadExplorerRows();
+});
+
+let advTimer = null;
+function scheduleAdvFilterLoad(fn) {
+  clearTimeout(advTimer);
+  advTimer = setTimeout(async () => {
+    fn();
+    await loadExplorerRows();
+  }, 250);
+}
+
+$('#an-max-ir-filter').addEventListener('input', (e) => {
+  scheduleAdvFilterLoad(() => {
+    state.explorerMaxIr = e.target.value.trim();
+  });
+});
+
+$('#an-max-dr-filter').addEventListener('input', (e) => {
+  scheduleAdvFilterLoad(() => {
+    state.explorerMaxDr = e.target.value.trim();
+  });
+});
+
+$('#an-min-z-filter').addEventListener('input', (e) => {
+  scheduleAdvFilterLoad(() => {
+    state.explorerMinZ = e.target.value.trim();
+  });
+});
+
+$('#an-subject-filter').addEventListener('input', (e) => {
+  scheduleAdvFilterLoad(() => {
+    state.explorerSubject = e.target.value.trim();
+  });
+});
+
+$('#an-sort-filter').addEventListener('change', async (e) => {
+  state.explorerSort = e.target.value;
+  await loadExplorerRows();
+});
+
+$('#an-btn-reset-filters').addEventListener('click', resetAllExplorerFilters);
+
+$('#an-btn-export-filtered').addEventListener('click', () => {
+  const params = buildExplorerParams(false);
+  params.set('type', 'filtered');
+  window.location.href = `/api/admin/analytics/export?${params.toString()}`;
+});
+
+$('#an-active-filters').addEventListener('click', async (e) => {
+  if (e.target.closest('#an-chip-clear-all')) {
+    await resetAllExplorerFilters();
+    return;
+  }
+  const rm = e.target.closest('[data-clear-filter]');
+  if (!rm) return;
+  const key = rm.dataset.clearFilter;
+  if (key === 'stream') state.explorerStream = '';
+  else if (key === 'district') state.explorerDistrict = '';
+  else if (key === 'grade') state.explorerGrade = '';
+  else if (key === 'max_ir') state.explorerMaxIr = '';
+  else if (key === 'max_dr') state.explorerMaxDr = '';
+  else if (key === 'min_z') state.explorerMinZ = '';
+  else if (key === 'subject') state.explorerSubject = '';
+  else if (key === 'sort') state.explorerSort = 'island_rank';
+  else if (key === 'q') state.explorerQuery = '';
+  syncFilterInputsFromState();
+  await loadExplorerRows();
 });
 
 // Exports

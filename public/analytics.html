@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=2" />
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   </head>
   <body>
@@ -347,13 +347,76 @@
                 <button type="button" class="pill" data-stream="BST">BST</button>
               </div>
             </div>
-            <div class="search-wrap" style="display:flex;gap:8px;align-items:center">
-              <select id="an-district-filter" class="select-input" style="min-width:155px;min-height:38px;padding:6px 10px">
+            <div class="search-wrap explorer-search-wrap">
+              <select id="an-district-filter" class="select-input" aria-label="Filter by district" style="min-width:155px;min-height:38px;padding:6px 10px">
                 <option value="">All Districts</option>
               </select>
-              <input type="search" id="an-search" class="search-input" placeholder="Search name, index, NIC..." />
+              <input type="search" id="an-search" class="search-input" aria-label="Search students" placeholder="Search name, index, NIC..." />
+              <button
+                type="button"
+                id="an-btn-toggle-filters"
+                class="btn btn-secondary btn-sm explorer-filter-toggle"
+                aria-expanded="false"
+                aria-controls="an-advanced-filters"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span>Filters</span>
+                <span id="an-filter-badge" class="filter-count-badge" hidden>0</span>
+              </button>
             </div>
           </div>
+
+          <div id="an-advanced-filters" class="explorer-adv-filters" hidden>
+            <div class="explorer-adv-grid">
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-grade-filter">ICT Grade</label>
+                <select id="an-grade-filter" class="select-input">
+                  <option value="">All Grades</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">A &amp; B</option>
+                  <option value="C">C</option>
+                  <option value="S">S</option>
+                  <option value="F">F</option>
+                  <option value="ABSENT">Absent</option>
+                </select>
+              </div>
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-max-ir-filter">Max Island Rank</label>
+                <input type="number" id="an-max-ir-filter" class="text-input mono" min="1" step="1" placeholder="e.g. 100" />
+              </div>
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-max-dr-filter">Max District Rank</label>
+                <input type="number" id="an-max-dr-filter" class="text-input mono" min="1" step="1" placeholder="e.g. 25" />
+              </div>
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-min-z-filter">Min Z-Score</label>
+                <input type="number" id="an-min-z-filter" class="text-input mono" step="0.01" placeholder="e.g. 1.50" />
+              </div>
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-subject-filter">Subject (Sub 1 / 2)</label>
+                <input type="search" id="an-subject-filter" class="text-input" placeholder="e.g. Physics, Accounting" />
+              </div>
+              <div class="explorer-filter-field">
+                <label class="field-label" for="an-sort-filter">Sort By</label>
+                <select id="an-sort-filter" class="select-input">
+                  <option value="island_rank">Island Rank (Best First)</option>
+                  <option value="district_rank">District Rank (Best First)</option>
+                  <option value="z_score">Z-Score (Highest First)</option>
+                  <option value="ict_grade">ICT Grade (A &rarr; F)</option>
+                  <option value="name">Name (A &ndash; Z)</option>
+                </select>
+              </div>
+            </div>
+            <div class="explorer-adv-actions">
+              <button type="button" id="an-btn-reset-filters" class="btn btn-ghost btn-sm">Reset Filters</button>
+              <button type="button" id="an-btn-export-filtered" class="btn btn-secondary btn-sm">Export Filtered CSV</button>
+            </div>
+          </div>
+
+          <div id="an-active-filters" class="active-filters-bar" hidden></div>
 
           <div class="table-scroll">
             <table class="data-table">
@@ -381,6 +444,6 @@
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="/analytics.js"></script>
+    <script type="module" src="/analytics.js?v=2"></script>
   </body>
 </html>
